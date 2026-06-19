@@ -1,0 +1,302 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GhumoDuniya – Explore the World in Style</title>
+  <meta name="description" content="GhumoDuniya – Premium travel packages to 195+ destinations. Luxury tours, adventure trips, honeymoon packages and more. Book your dream holiday today."/>
+  <meta name="keywords" content="travel, tour packages, holiday, luxury travel, adventure, honeymoon, ghumo duniya"/>
+  <meta property="og:title" content="GhumoDuniya – Explore the World"/>
+  <meta property="og:description" content="Premium travel packages to 195+ destinations worldwide."/>
+  <meta property="og:type" content="website"/>
+  <meta name="theme-color" content="#FF8C42"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link rel="stylesheet" href="styles.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a class="nav-logo" href="#">
+      <i class="fas fa-globe-americas"></i>
+      <span>GhumoDuniya</span>
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#globe-section">Explore</a></li>
+      <li><a href="#packages">Packages</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li><a href="admin.html" class="admin-link"><i class="fas fa-shield-alt"></i> Admin</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="nav-cta" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">
+        <i class="fas fa-paper-plane"></i> Book Now
+      </button>
+      <div class="hamburger" id="hamburger"><i class="fas fa-bars"></i></div>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══ GLOBE HERO – FULL SCREEN ═══ -->
+<section class="globe-hero" id="globe-section">
+
+  <!-- Background FX -->
+  <div class="globe-hero-bg">
+    <div id="bgParticles"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <!-- Full-screen globe -->
+  <div class="globe-container" id="globeContainer">
+    <div class="globe-loading" id="globeLoading">
+      <div class="loading-ring"></div>
+      <p>Loading Globe…</p>
+    </div>
+  </div>
+
+  <!-- Floating brand card (top-left) -->
+  <div class="globe-brand-float" id="globeBrand">
+    <div class="glp-badge"><span class="dot"></span> 195+ Destinations Live</div>
+    <h1 class="glp-title">Explore the<br/><span class="text-glow">World</span></h1>
+    <p class="glp-sub">Click any country on the globe</p>
+  </div>
+
+  <!-- Floating stats (bottom-left) -->
+  <div class="globe-stats-float">
+    <div class="glp-stats">
+      <div class="glp-stat"><div class="glp-stat-num" data-target="195">0</div><div class="glp-stat-label">Countries</div></div>
+      <div class="glp-stat-sep"></div>
+      <div class="glp-stat"><div class="glp-stat-num" data-target="50000">0</div><div class="glp-stat-label">Travellers</div></div>
+      <div class="glp-stat-sep"></div>
+      <div class="glp-stat"><div class="glp-stat-num" data-target="500">0</div><div class="glp-stat-label">Packages</div></div>
+    </div>
+  </div>
+
+  <!-- Floating search + hint (bottom-center) -->
+  <div class="globe-search-float">
+    <div class="search-bar">
+      <i class="fas fa-search"></i>
+      <input type="text" id="searchInput" placeholder="Search any country…"/>
+      <button onclick="handleSearch()">Go</button>
+    </div>
+    <div class="globe-hint"><i class="fas fa-arrows-alt"></i> Drag to rotate · Click a country to explore</div>
+  </div>
+
+  <!-- ── Country Info Drawer (slides from left on click) ── -->
+  <div class="country-drawer" id="countryDrawer">
+    <div class="drawer-inner">
+
+      <!-- Drawer header -->
+      <div class="drawer-head">
+        <span class="glp-badge" style="font-size:11px"><i class="fas fa-map-marker-alt"></i> Destination Info</span>
+        <button class="drawer-close-btn" onclick="closeDrawer()" title="Close"><i class="fas fa-times"></i></button>
+      </div>
+
+      <!-- Default state: quick-pick chips -->
+      <div id="cpDefault">
+        <p class="cp-hint"><i class="fas fa-hand-pointer"></i> Click a country on the globe or pick one below</p>
+        <div class="cp-chips">
+          <span class="cp-chip" onclick="showCountryInfo('France')">🇫🇷 France</span>
+          <span class="cp-chip" onclick="showCountryInfo('Japan')">🇯🇵 Japan</span>
+          <span class="cp-chip" onclick="showCountryInfo('Maldives')">🇲🇻 Maldives</span>
+          <span class="cp-chip" onclick="showCountryInfo('Italy')">🇮🇹 Italy</span>
+          <span class="cp-chip" onclick="showCountryInfo('United States')">🇺🇸 USA</span>
+          <span class="cp-chip" onclick="showCountryInfo('India')">🇮🇳 India</span>
+          <span class="cp-chip" onclick="showCountryInfo('Australia')">🇦🇺 Australia</span>
+          <span class="cp-chip" onclick="showCountryInfo('United Arab Emirates')">🇦🇪 Dubai</span>
+        </div>
+      </div>
+
+      <!-- Country detail (shown after click) -->
+      <div class="cp-country" id="cpCountry" style="display:none">
+        <div class="cp-header">
+          <img id="cpFlag" src="" alt="flag"/>
+          <div>
+            <h3 id="cpName"></h3>
+            <p id="cpTagline"></p>
+          </div>
+        </div>
+        <div class="cp-meta-row" id="cpMeta"></div>
+        <p class="cp-pkgs-title"><i class="fas fa-suitcase-rolling" style="color:var(--primary);margin-right:5px"></i>Top Packages</p>
+        <div id="cpPkgs"></div>
+        <button class="cp-explore-btn" id="cpExploreBtn" style="width:100%;justify-content:center;margin-top:14px;padding:11px">
+          <i class="fas fa-map"></i> Open Full Country Map
+        </button>
+        <button onclick="closeDrawer()" style="width:100%;margin-top:8px;background:none;border:1px solid var(--border);color:var(--text2);padding:9px;border-radius:var(--radius);font-size:13px;cursor:pointer;font-family:'Inter',sans-serif">
+          ← Back to Globe
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Backdrop (click to close drawer) -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
+
+</section>
+
+<!-- ═══ TICKER ═══ -->
+<div class="ticker-bar">
+  <div class="ticker-inner" id="tickerInner"></div>
+</div>
+
+<!-- ═══ PACKAGES ═══ -->
+<section class="section packages-section" id="packages">
+  <div class="section-head">
+    <span class="sec-label">Travel Packages</span>
+    <h2>Handpicked Experiences</h2>
+    <p>From tropical beach escapes to epic mountain adventures — every trip crafted to perfection.</p>
+  </div>
+  <div class="filter-bar">
+    <button class="flt active" data-filter="all">All</button>
+    <button class="flt" data-filter="adventure">Adventure</button>
+    <button class="flt" data-filter="luxury">Luxury</button>
+    <button class="flt" data-filter="culture">Culture</button>
+    <button class="flt" data-filter="beach">Beach</button>
+    <button class="flt" data-filter="honeymoon">Honeymoon</button>
+  </div>
+  <div class="pkgs-grid" id="pkgsGrid"></div>
+  <div style="text-align:center;margin-top:48px">
+    <button class="outline-btn" onclick="loadMorePackages()">Load More <i class="fas fa-chevron-down"></i></button>
+  </div>
+</section>
+
+<!-- ═══ WHY US ═══ -->
+<section class="section why-section" id="about">
+  <div class="why-grid">
+    <div class="why-left">
+      <span class="sec-label">Why Choose Us</span>
+      <h2>Travel Without Worry</h2>
+      <p>15 years of curating extraordinary journeys across every continent. Our experts live and breathe travel — so your next adventure is in the best hands.</p>
+      <div class="why-features">
+        <div class="wf-item"><i class="fas fa-shield-alt"></i><div><strong>100% Safe Travel</strong><p>Comprehensive insurance & 24/7 SOS support</p></div></div>
+        <div class="wf-item"><i class="fas fa-tag"></i><div><strong>Best Price Guarantee</strong><p>We match any competitor price, no questions</p></div></div>
+        <div class="wf-item"><i class="fas fa-headset"></i><div><strong>24/7 Expert Support</strong><p>Real humans available round the clock</p></div></div>
+        <div class="wf-item"><i class="fas fa-award"></i><div><strong>Award-Winning Service</strong><p>Recognised by top travel organisations</p></div></div>
+      </div>
+    </div>
+    <div class="why-cards-grid">
+      <div class="why-card wc-blue"><i class="fas fa-plane-departure"></i><h4>500+</h4><p>Curated packages</p></div>
+      <div class="why-card"><i class="fas fa-users"></i><h4>50K+</h4><p>Happy travellers</p></div>
+      <div class="why-card"><i class="fas fa-globe"></i><h4>195</h4><p>Countries covered</p></div>
+      <div class="why-card wc-blue"><i class="fas fa-star"></i><h4>4.9★</h4><p>Average rating</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TESTIMONIALS ═══ -->
+<section class="section testi-section">
+  <div class="section-head">
+    <span class="sec-label">Reviews</span>
+    <h2>What Travellers Say</h2>
+  </div>
+  <div class="testi-grid">
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p>"The Japan cherry blossom tour was pure magic. Every ryokan, every temple visit — perfectly arranged. GhumoDuniya exceeded every expectation!"</p>
+      <div class="testi-auth"><div class="tav" style="background:#3b82f6">SM</div><div><strong>Sarah Mitchell</strong><span>New York, USA</span></div></div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p>"Maldives honeymoon was absolutely dreamlike. Overwater villa, private beach dinners, butler service — everything seamless. Highly recommended!"</p>
+      <div class="testi-auth"><div class="tav" style="background:#7c3aed">RK</div><div><strong>Rahul & Kavya</strong><span>Mumbai, India</span></div></div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p>"European Grand Tour — Paris, Rome, Barcelona. Local guides were phenomenal. This wasn't just a trip, it was a life-changing experience!"</p>
+      <div class="testi-auth"><div class="tav" style="background:#059669">EW</div><div><strong>Emma Wilson</strong><span>London, UK</span></div></div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p>"Kenya safari — saw the Big Five in Masai Mara. The camp, the guides — world-class. We're already planning our next trip with GhumoDuniya!"</p>
+      <div class="testi-auth"><div class="tav" style="background:#dc2626">JB</div><div><strong>James & Beth Carter</strong><span>Sydney, Australia</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ NEWSLETTER ═══ -->
+<section class="newsletter-section">
+  <div class="nl-content">
+    <div><h2>Get Exclusive Travel Deals</h2><p>Early-bird offers, insider tips, destination guides — delivered to your inbox.</p></div>
+    <div class="nl-form">
+      <input type="email" id="nlEmail" placeholder="Your email address"/>
+      <button onclick="subscribeNewsletter()">Subscribe <i class="fas fa-arrow-right"></i></button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CONTACT ═══ -->
+<section class="section contact-section" id="contact">
+  <div class="section-head">
+    <span class="sec-label">Contact</span>
+    <h2>Plan Your Dream Trip</h2>
+    <p>Our travel experts will craft a personalised itinerary — completely free.</p>
+  </div>
+  <div class="contact-grid">
+    <div class="contact-form-card">
+      <form onsubmit="submitForm(event)">
+        <div class="fg-row">
+          <div class="fg"><label>Full Name</label><input type="text" placeholder="John Smith" required/></div>
+          <div class="fg"><label>Email</label><input type="email" placeholder="john@example.com" required/></div>
+        </div>
+        <div class="fg-row">
+          <div class="fg"><label>Destination</label><input type="text" placeholder="Where to?"/></div>
+          <div class="fg"><label>Travel Date</label><input type="date"/></div>
+        </div>
+        <div class="fg">
+          <label>Travellers</label>
+          <select><option>1 Person</option><option>2 People</option><option>3–5</option><option>6–10</option><option>10+ Group</option></select>
+        </div>
+        <div class="fg"><label>Message</label><textarea rows="4" placeholder="Tell us about your dream trip…"></textarea></div>
+        <button type="submit" class="submit-btn">Send Enquiry <i class="fas fa-paper-plane"></i></button>
+      </form>
+    </div>
+    <div class="contact-info-col">
+      <div class="ci-card"><i class="fas fa-phone"></i><div><strong>Call Us</strong><p>+1 (800) 555-VOYAGE</p></div></div>
+      <div class="ci-card"><i class="fas fa-envelope"></i><div><strong>Email</strong><p>hello@GhumoDuniya.com</p></div></div>
+      <div class="ci-card"><i class="fas fa-map-marker-alt"></i><div><strong>Office</strong><p>350 Fifth Avenue, New York</p></div></div>
+      <div class="ci-card"><i class="fas fa-clock"></i><div><strong>Hours</strong><p>Mon–Fri: 9AM–7PM EST</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="f-logo"><i class="fas fa-globe-americas"></i> GhumoDuniya</div>
+      <p>Crafting extraordinary travel experiences since 2009.</p>
+      <div class="socials">
+        <a href="#"><i class="fab fa-instagram"></i></a>
+        <a href="#"><i class="fab fa-facebook-f"></i></a>
+        <a href="#"><i class="fab fa-twitter"></i></a>
+        <a href="#"><i class="fab fa-youtube"></i></a>
+      </div>
+    </div>
+    <div class="f-col"><h4>Destinations</h4><ul><li><a href="#">France</a></li><li><a href="#">Japan</a></li><li><a href="#">Maldives</a></li><li><a href="#">Italy</a></li><li><a href="#">Australia</a></li></ul></div>
+    <div class="f-col"><h4>Packages</h4><ul><li><a href="#">Honeymoon</a></li><li><a href="#">Adventure</a></li><li><a href="#">Luxury</a></li><li><a href="#">Family</a></li><li><a href="#">Culture</a></li></ul></div>
+    <div class="f-col"><h4>Company</h4><ul><li><a href="#">About Us</a></li><li><a href="#">Careers</a></li><li><a href="#">Press</a></li><li><a href="admin.html">Admin</a></li><li><a href="#">Privacy</a></li></ul></div>
+  </div>
+  <div class="footer-bar">
+    <p>© 2025 GhumoDuniya. All rights reserved.</p>
+    <div class="f-badges"><span><i class="fas fa-lock"></i> Secure</span><span><i class="fas fa-shield-alt"></i> IATA Member</span></div>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="pkgModal" onclick="closePkgModal(event)">
+  <div class="modal-box"><button class="modal-x" onclick="document.getElementById('pkgModal').classList.remove('active')"><i class="fas fa-times"></i></button><div id="modalContent"></div></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script src="globe.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

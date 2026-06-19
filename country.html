@@ -1,0 +1,640 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Country Explorer – GhumoDuniya</title>
+  <link rel="stylesheet" href="styles.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body{background:var(--bg)}
+    .cp-hero{
+      background:linear-gradient(135deg,var(--bg),var(--bg2));
+      border-bottom:1px solid var(--border);
+      padding:80px 28px 0; position:relative; overflow:hidden;
+    }
+    .cp-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 70% 50%,rgba(255,140,66,.08),transparent 65%)}
+    .cp-inner{max-width:1200px;margin:0 auto;position:relative;z-index:1}
+    .cp-back{
+      display:inline-flex;align-items:center;gap:8px;color:var(--text2);
+      font-size:13px;padding:8px 16px;border-radius:var(--radius-xl);
+      border:1px solid var(--border);background:var(--card2);cursor:pointer;transition:var(--t);margin-bottom:24px;
+    }
+    .cp-back:hover{border-color:var(--primary);color:var(--text)}
+    .cp-hero-row{display:flex;align-items:flex-start;gap:24px;padding-bottom:36px;flex-wrap:wrap}
+    .cp-flag{width:60px;height:40px;border-radius:7px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;margin-top:6px}
+    .cp-title{font-family:'Playfair Display',serif;font-size:clamp(30px,5vw,56px);font-weight:800;color:var(--text);line-height:1.1;margin-bottom:10px}
+    .cp-tagline{font-size:15px;color:var(--text2);max-width:480px;margin-bottom:16px}
+    .cp-pills{display:flex;gap:8px;flex-wrap:wrap}
+    .cp-pill{background:var(--card2);border:1px solid var(--border);border-radius:var(--radius-xl);padding:6px 14px;font-size:12px;color:var(--text2);display:flex;align-items:center;gap:6px}
+    .cp-pill i{color:var(--primary);font-size:11px}
+    .cp-book{
+      margin-left:auto;background:linear-gradient(135deg,var(--primary),var(--cyan));
+      color:#fff;border:none;padding:13px 28px;border-radius:var(--radius);
+      font-size:14px;font-weight:700;cursor:pointer;transition:var(--t);
+      display:flex;align-items:center;gap:8px;align-self:flex-start;
+      box-shadow:0 8px 28px rgba(255,140,66,.4);flex-shrink:0;
+    }
+    .cp-book:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(255,140,66,.5)}
+
+    /* Tabs */
+    .cp-tabs{background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:62px;z-index:100}
+    .cp-tabs-inner{max-width:1200px;margin:0 auto;padding:0 28px;display:flex;gap:0}
+    .cp-tab{padding:15px 22px;font-size:14px;font-weight:500;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;transition:var(--t)}
+    .cp-tab.active{color:var(--cyan);border-bottom-color:var(--cyan)}
+    .cp-tab:hover{color:var(--text)}
+
+    /* Map */
+    .map-wrap{max-width:1200px;margin:0 auto;padding:36px 28px}
+    .map-layout{display:grid;grid-template-columns:1fr 300px;gap:24px;align-items:start}
+    .map-box{
+      background:var(--card);border:1px solid var(--border);
+      border-radius:var(--radius-lg);overflow:hidden;position:relative;
+      height:520px;
+    }
+    #mapSvg{width:100%;height:100%;display:block}
+    .map-overlay-loading{
+      position:absolute;inset:0;background:var(--card);
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+      z-index:10;transition:opacity .4s;
+    }
+    .map-overlay-loading p{font-size:13px;color:var(--text2)}
+    .map-overlay-loading.hidden{opacity:0;pointer-events:none}
+    .map-ctrls{position:absolute;bottom:14px;right:14px;display:flex;flex-direction:column;gap:7px}
+    .mc{width:34px;height:34px;border-radius:var(--radius);background:var(--card2);border:1px solid var(--border);color:var(--text2);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:var(--t)}
+    .mc:hover{border-color:var(--primary);color:var(--primary)}
+    .map-label{position:absolute;top:14px;left:14px;background:rgba(7,11,20,.85);border:1px solid var(--border2);border-radius:var(--radius);padding:8px 14px;font-size:13px;font-weight:600;color:var(--text);backdrop-filter:blur(8px);display:flex;align-items:center;gap:8px}
+    .map-label i{color:var(--cyan)}
+
+    /* Sidebar */
+    .map-sidebar{display:flex;flex-direction:column;gap:14px}
+    .si-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px}
+    .si-card h4{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px}
+    .si-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}
+    .si-row:last-child{border-bottom:none}
+    .si-row .k{font-size:12px;color:var(--text3)}
+    .si-row .v{font-size:13px;font-weight:600;color:var(--text)}
+    .seasons{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .season{background:var(--card2);border-radius:var(--radius);padding:10px;text-align:center}
+    .season .si{font-size:22px}
+    .season .sm{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-top:3px}
+    .season .st{font-size:13px;font-weight:600;color:var(--text);margin-top:2px}
+    .tip-list{font-size:12px;color:var(--text2);line-height:2}
+    .map-legend{background:var(--card2);border-radius:var(--radius);padding:14px;font-size:12px;color:var(--text2)}
+    .map-legend h5{font-size:12px;font-weight:600;color:var(--text);margin-bottom:10px}
+    .leg-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+    .leg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+
+    /* Packages tab */
+    .pkgs-wrap{max-width:1200px;margin:0 auto;padding:36px 28px}
+    .pkgs-wrap h2{font-family:'Playfair Display',serif;font-size:28px;color:var(--text);margin-bottom:24px}
+    .pkgs-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+
+    /* Highlights */
+    .hl-wrap{max-width:1200px;margin:0 auto;padding:36px 28px}
+    .hl-wrap h2{font-family:'Playfair Display',serif;font-size:28px;color:var(--text);margin-bottom:24px}
+    .hl-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+    .hl-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;transition:var(--t)}
+    .hl-card:hover{border-color:var(--primary);transform:translateY(-4px)}
+    .hl-card img{width:100%;height:150px;object-fit:cover}
+    .hl-card-body{padding:13px}
+    .hl-card-body h5{font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px}
+    .hl-card-body p{font-size:12px;color:var(--text2)}
+
+    /* Info tab */
+    .info-wrap{max-width:1200px;margin:0 auto;padding:36px 28px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+
+    /* Modal */
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(10px);z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .3s}
+    .modal-overlay.active{opacity:1;pointer-events:all}
+    .modal-box{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);max-width:620px;width:100%;max-height:90vh;overflow-y:auto;position:relative;transform:scale(.95);transition:transform .3s}
+    .modal-overlay.active .modal-box{transform:scale(1)}
+    .modal-x{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;background:var(--card2);border:1px solid var(--border);color:var(--text2);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:var(--t)}
+    .modal-x:hover{border-color:var(--red);color:var(--red)}
+    .modal-img{width:100%;height:240px;object-fit:cover;border-radius:var(--radius-lg) var(--radius-lg) 0 0}
+    .modal-body{padding:26px}
+    .modal-body h2{font-family:'Playfair Display',serif;font-size:24px;color:var(--text);margin-bottom:7px}
+    .modal-loc{font-size:13px;color:var(--text2);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+    .modal-loc i{color:var(--primary)}
+    .modal-pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+    .modal-pill{background:var(--card2);border:1px solid var(--border);border-radius:var(--radius-xl);padding:6px 13px;font-size:12px;color:var(--text2);display:flex;align-items:center;gap:6px}
+    .modal-pill i{color:var(--primary)}
+    .modal-desc{font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:18px}
+    .modal-includes h4{font-size:13px;font-weight:600;color:var(--text);margin-bottom:10px}
+    .modal-includes ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:22px}
+    .modal-includes li{font-size:12px;color:var(--text2);display:flex;align-items:center;gap:6px}
+    .modal-includes li i{color:var(--primary);font-size:10px}
+    .modal-foot{display:flex;align-items:center;justify-content:space-between}
+    .m-amount{font-size:26px;font-weight:800;color:var(--cyan)}
+    .m-pp{font-size:11px;color:var(--text3)}
+    .m-book{background:linear-gradient(135deg,var(--primary),var(--cyan));color:#fff;border:none;padding:11px 24px;border-radius:var(--radius);font-size:14px;font-weight:700;cursor:pointer;transition:var(--t);display:flex;align-items:center;gap:7px}
+    .m-book:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(255,140,66,.4)}
+    .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(60px);background:var(--card);border:1px solid var(--border2);color:var(--text);padding:12px 22px;border-radius:var(--radius-xl);font-size:13px;font-weight:500;z-index:9999;transition:transform .35s;white-space:nowrap;border-left:3px solid var(--cyan)}
+    .toast.show{transform:translateX(-50%) translateY(0)}
+
+    @media(max-width:800px){
+      .map-layout{grid-template-columns:1fr}
+      .map-box{height:380px}
+      .info-wrap{grid-template-columns:1fr}
+      .cp-hero-row{flex-direction:column}
+      .cp-book{margin-left:0}
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar scrolled">
+  <div class="nav-inner">
+    <a class="nav-logo" href="index.html"><i class="fas fa-globe-americas"></i><span>GhumoDuniya</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html#globe-section">Explore</a></li>
+      <li><a href="index.html#packages">Packages</a></li>
+      <li><a href="index.html#contact">Contact</a></li>
+      <li><a href="admin.html" class="admin-link"><i class="fas fa-shield-alt"></i> Admin</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="nav-cta" onclick="location.href='index.html#contact'"><i class="fas fa-paper-plane"></i> Book Now</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="cp-hero">
+  <div class="cp-inner">
+    <div class="cp-back" onclick="history.back()"><i class="fas fa-arrow-left"></i> Back to Globe</div>
+    <div class="cp-hero-row">
+      <img class="cp-flag" id="cpFlag" src="" alt=""/>
+      <div style="flex:1">
+        <h1 class="cp-title" id="cpTitle">Loading…</h1>
+        <p class="cp-tagline" id="cpTagline"></p>
+        <div class="cp-pills" id="cpPills"></div>
+      </div>
+      <button class="cp-book" onclick="location.href='index.html#contact'">
+        <i class="fas fa-plane-departure"></i> Plan My Trip
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="cp-tabs">
+  <div class="cp-tabs-inner">
+    <div class="cp-tab active" onclick="switchTab('map',this)"><i class="fas fa-map" style="margin-right:5px"></i>Map</div>
+    <div class="cp-tab" onclick="switchTab('packages',this)"><i class="fas fa-suitcase-rolling" style="margin-right:5px"></i>Packages</div>
+    <div class="cp-tab" onclick="switchTab('highlights',this)"><i class="fas fa-camera" style="margin-right:5px"></i>Highlights</div>
+    <div class="cp-tab" onclick="switchTab('info',this)"><i class="fas fa-info-circle" style="margin-right:5px"></i>Travel Info</div>
+  </div>
+</div>
+
+<!-- MAP TAB -->
+<div id="tab-map">
+  <div class="map-wrap">
+    <div class="map-layout">
+      <div class="map-box">
+        <div class="map-overlay-loading" id="mapLoader">
+          <div class="loading-ring"></div>
+          <p id="mapStatus">Loading map…</p>
+        </div>
+        <svg id="mapSvg"></svg>
+        <div class="map-label"><i class="fas fa-map-marker-alt"></i><span id="mapLabel">Map</span></div>
+        <div class="map-ctrls">
+          <button class="mc" onclick="zoomIn()" title="Zoom In"><i class="fas fa-plus"></i></button>
+          <button class="mc" onclick="zoomOut()" title="Zoom Out"><i class="fas fa-minus"></i></button>
+          <button class="mc" onclick="resetZoom()" title="Reset"><i class="fas fa-expand-arrows-alt"></i></button>
+        </div>
+      </div>
+      <div class="map-sidebar">
+        <div class="si-card"><h4>Country Facts</h4><div id="siFacts"></div></div>
+        <div class="si-card"><h4>Best Time to Visit</h4><div class="seasons" id="siSeasons"></div></div>
+        <div class="si-card"><h4>Quick Tips</h4><div class="tip-list" id="siTips"></div></div>
+        <div class="map-legend">
+          <h5>Legend</h5>
+          <div class="leg-row"><div class="leg-dot" style="background:#3b82f6"></div>Selected Country</div>
+          <div class="leg-row"><div class="leg-dot" style="background:#1a3060"></div>Other Countries</div>
+          <div class="leg-row"><div class="leg-dot" style="background:#020810"></div>Ocean</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PACKAGES TAB -->
+<div id="tab-packages" style="display:none">
+  <div class="pkgs-wrap"><h2 id="pkgsH">Packages</h2><div class="pkgs-g" id="pkgsG"></div></div>
+</div>
+
+<!-- HIGHLIGHTS TAB -->
+<div id="tab-highlights" style="display:none">
+  <div class="hl-wrap"><h2>Must-See Highlights</h2><div class="hl-g" id="hlG"></div></div>
+</div>
+
+<!-- INFO TAB -->
+<div id="tab-info" style="display:none">
+  <div class="info-wrap" id="infoWrap"></div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="pkgModal" onclick="if(event.target===this)this.classList.remove('active')">
+  <div class="modal-box">
+    <button class="modal-x" onclick="document.getElementById('pkgModal').classList.remove('active')"><i class="fas fa-times"></i></button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script>
+/* ─── URL params ─── */
+const P = new URLSearchParams(location.search);
+const CNAME = decodeURIComponent(P.get('country') || 'India');
+const ISO_NUM = P.get('iso') || '';
+
+/* ─── Full ISO numeric → name map ─── */
+const ISO_MAP = {
+  '4':'Afghanistan','8':'Albania','12':'Algeria','24':'Angola','32':'Argentina',
+  '36':'Australia','40':'Austria','50':'Bangladesh','56':'Belgium','64':'Bhutan',
+  '68':'Bolivia','76':'Brazil','96':'Brunei','100':'Bulgaria','104':'Myanmar',
+  '108':'Burundi','116':'Cambodia','120':'Cameroon','124':'Canada','144':'Sri Lanka',
+  '152':'Chile','156':'China','170':'Colombia','180':'DR Congo','188':'Costa Rica',
+  '191':'Croatia','192':'Cuba','196':'Cyprus','203':'Czech Republic','208':'Denmark',
+  '214':'Dominican Republic','218':'Ecuador','231':'Ethiopia','818':'Egypt',
+  '222':'El Salvador','231':'Ethiopia','246':'Finland','250':'France','266':'Gabon',
+  '276':'Germany','288':'Ghana','300':'Greece','320':'Guatemala','324':'Guinea',
+  '332':'Haiti','340':'Honduras','348':'Hungary','356':'India','360':'Indonesia',
+  '364':'Iran','368':'Iraq','372':'Ireland','376':'Israel','380':'Italy',
+  '388':'Jamaica','392':'Japan','400':'Jordan','398':'Kazakhstan','404':'Kenya',
+  '410':'South Korea','408':'North Korea','414':'Kuwait','418':'Laos','422':'Lebanon',
+  '430':'Liberia','434':'Libya','442':'Luxembourg','450':'Madagascar','454':'Malawi',
+  '458':'Malaysia','462':'Maldives','466':'Mali','484':'Mexico','496':'Mongolia',
+  '504':'Morocco','508':'Mozambique','516':'Namibia','524':'Nepal','528':'Netherlands',
+  '554':'New Zealand','558':'Nicaragua','562':'Niger','566':'Nigeria','578':'Norway',
+  '586':'Pakistan','591':'Panama','600':'Paraguay','604':'Peru','608':'Philippines',
+  '616':'Poland','620':'Portugal','634':'Qatar','642':'Romania','643':'Russia',
+  '646':'Rwanda','682':'Saudi Arabia','686':'Senegal','694':'Sierra Leone',
+  '702':'Singapore','706':'Somalia','710':'South Africa','724':'Spain','736':'Sudan',
+  '752':'Sweden','756':'Switzerland','760':'Syria','158':'Taiwan','762':'Tajikistan',
+  '764':'Thailand','768':'Togo','788':'Tunisia','792':'Turkey','800':'Uganda',
+  '804':'Ukraine','784':'United Arab Emirates','826':'United Kingdom',
+  '840':'United States','858':'Uruguay','860':'Uzbekistan','862':'Venezuela',
+  '704':'Vietnam','887':'Yemen','894':'Zambia','716':'Zimbabwe','480':'Mauritius',
+  '688':'Serbia','705':'Slovenia','703':'Slovakia','807':'North Macedonia',
+  '499':'Montenegro','70':'Bosnia and Herzegovina','498':'Moldova','112':'Belarus',
+  '233':'Estonia','428':'Latvia','440':'Lithuania','268':'Georgia','31':'Azerbaijan',
+  '51':'Armenia','417':'Kyrgyzstan','795':'Turkmenistan','626':'Timor-Leste',
+  '275':'Palestine','512':'Oman','48':'Bahrain','414':'Kuwait','52':'Barbados',
+  '84':'Belize','740':'Suriname','328':'Guyana','174':'Comoros','72':'Botswana',
+  '426':'Lesotho','748':'Eswatini','262':'Djibouti','232':'Eritrea','242':'Fiji',
+  '598':'Papua New Guinea','882':'Samoa','776':'Tonga','548':'Vanuatu',
+};
+
+/* Name → alpha-2 for flags */
+const A2 = {Afghanistan:'af',Albania:'al',Algeria:'dz',Angola:'ao',Argentina:'ar',Australia:'au',Austria:'at',Bangladesh:'bd',Belgium:'be',Bhutan:'bt',Bolivia:'bo',Brazil:'br',Brunei:'bn',Bulgaria:'bg',Myanmar:'mm',Cambodia:'kh',Cameroon:'cm',Canada:'ca','Sri Lanka':'lk',Chile:'cl',China:'cn',Colombia:'co',Croatia:'hr',Cuba:'cu','Czech Republic':'cz',Denmark:'dk',Ecuador:'ec',Egypt:'eg',Ethiopia:'et',Finland:'fi',France:'fr',Germany:'de',Ghana:'gh',Greece:'gr',Guatemala:'gt',Haiti:'ht',Honduras:'hn',Hungary:'hu',India:'in',Indonesia:'id',Iran:'ir',Iraq:'iq',Ireland:'ie',Israel:'il',Italy:'it',Japan:'jp',Jordan:'jo',Kazakhstan:'kz',Kenya:'ke','South Korea':'kr','North Korea':'kp',Kuwait:'kw',Laos:'la',Lebanon:'lb',Libya:'ly',Malaysia:'my',Maldives:'mv',Mexico:'mx',Mongolia:'mn',Morocco:'ma',Mozambique:'mz',Myanmar:'mm',Namibia:'na',Nepal:'np',Netherlands:'nl','New Zealand':'nz',Nigeria:'ng',Norway:'no',Pakistan:'pk',Panama:'pa',Paraguay:'py',Peru:'pe',Philippines:'ph',Poland:'pl',Portugal:'pt',Qatar:'qa',Romania:'ro',Russia:'ru',Rwanda:'rw','Saudi Arabia':'sa',Senegal:'sn',Serbia:'rs',Singapore:'sg',Somalia:'so','South Africa':'za',Spain:'es','Sri Lanka':'lk',Sudan:'sd',Sweden:'se',Switzerland:'ch',Syria:'sy',Taiwan:'tw',Tajikistan:'tj',Tanzania:'tz',Thailand:'th',Togo:'tg',Tunisia:'tn',Turkey:'tr',Uganda:'ug',Ukraine:'ua','United Arab Emirates':'ae','United Kingdom':'gb','United States':'us',Uruguay:'uy',Uzbekistan:'uz',Venezuela:'ve',Vietnam:'vn',Yemen:'ye',Zambia:'zm',Zimbabwe:'zw',Iceland:'is',Madagascar:'mg',Malawi:'mw',Mali:'ml',Mauritius:'mu',Moldova:'md',Montenegro:'me','North Macedonia':'mk',Niger:'ne','Bosnia and Herzegovina':'ba',Belarus:'by',Estonia:'ee',Latvia:'lv',Lithuania:'lt',Slovakia:'sk',Slovenia:'si',Georgia:'ge',Azerbaijan:'az',Armenia:'am',Kyrgyzstan:'kg',Turkmenistan:'tm',Oman:'om',Bahrain:'bh',Botswana:'bw',Lesotho:'ls',Eswatini:'sz',Eritrea:'er',Djibouti:'dj',Fiji:'fj',Samoa:'ws',Tonga:'to',Vanuatu:'vu','Papua New Guinea':'pg',Liberia:'lr','DR Congo':'cd',Gabon:'ga',Cameroon:'cm',Burundi:'bi','Costa Rica':'cr','Dominican Republic':'do','El Salvador':'sv',Nicaragua:'ni',Jamaica:'jm',Barbados:'bb',Belize:'bz',Guyana:'gy',Suriname:'sr',Libya:'ly','Bosnia and Herzegovina':'ba',Colombia:'co'};
+
+/* ─── Country DB ─── */
+const DB = {
+  France:{tagline:'The Country of Light, Love & Cuisine',capital:'Paris',currency:'Euro (€)',language:'French',timezone:'CET (UTC+1)',bestTime:'Apr–Oct',visa:'Schengen Visa',pop:'68M',area:'551,695 km²',tips:['Greeting with "Bonjour" is essential','Restaurants close 2–4 PM','Tap water is safe to drink','Tipping 5–10% appreciated'],seasons:[{s:'🌸',m:'Spring',t:'15–22°C'},{s:'☀️',m:'Summer',t:'25–33°C'},{s:'🍂',m:'Autumn',t:'10–18°C'},{s:'❄️',m:'Winter',t:'3–9°C'}]},
+  Japan:{tagline:'Where Ancient Tradition Meets Futuristic Wonder',capital:'Tokyo',currency:'Yen (¥)',language:'Japanese',timezone:'JST (UTC+9)',bestTime:'Mar–May, Oct–Nov',visa:'Visa on arrival (many)',pop:'125M',area:'377,975 km²',tips:['Remove shoes when entering homes','Bowing is the standard greeting','Cash is king – carry Yen','JR Pass for bullet trains'],seasons:[{s:'🌸',m:'Spring',t:'10–20°C'},{s:'☀️',m:'Summer',t:'26–35°C'},{s:'🍂',m:'Autumn',t:'12–22°C'},{s:'❄️',m:'Winter',t:'0–10°C'}]},
+  India:{tagline:'A Subcontinent of Spices, Colours & Ancient Wonders',capital:'New Delhi',currency:'Rupee (₹)',language:'Hindi / English',timezone:'IST (UTC+5:30)',bestTime:'Oct–Mar',visa:'e-Tourist Visa',pop:'1.4B',area:'3,287,263 km²',tips:['Respect local customs at temples','Bottled water recommended','Bargaining is expected in markets','Try local street food carefully'],seasons:[{s:'🌸',m:'Spring',t:'25–35°C'},{s:'☀️',m:'Summer',t:'35–45°C'},{s:'🌧',m:'Monsoon',t:'25–32°C'},{s:'☀️',m:'Winter',t:'10–25°C'}]},
+  Italy:{tagline:'Art, History, Cuisine & Mediterranean Magic',capital:'Rome',currency:'Euro (€)',language:'Italian',timezone:'CET (UTC+1)',bestTime:'Apr–Jun, Sep–Oct',visa:'Schengen Visa',pop:'60M',area:'301,340 km²',tips:['Cover shoulders in churches','Dinner starts after 8PM','Coffee standing at the bar is cheaper','Validate train tickets before boarding'],seasons:[{s:'🌸',m:'Spring',t:'15–22°C'},{s:'☀️',m:'Summer',t:'28–38°C'},{s:'🍂',m:'Autumn',t:'14–22°C'},{s:'❄️',m:'Winter',t:'4–12°C'}]},
+  Australia:{tagline:'The Land Down Under – Wild, Vast & Breathtaking',capital:'Canberra',currency:'AUD ($)',language:'English',timezone:'AEST (UTC+10)',bestTime:'Sep–Nov, Mar–May',visa:'ETA Required',pop:'26M',area:'7,692,024 km²',tips:['Sunscreen is essential year-round','Left side of the road driving','Tip jars are common but not required','Book national park permits ahead'],seasons:[{s:'☀️',m:'Summer',t:'26–40°C'},{s:'🍂',m:'Autumn',t:'18–28°C'},{s:'❄️',m:'Winter',t:'8–18°C'},{s:'🌸',m:'Spring',t:'15–25°C'}]},
+  'United States':{tagline:'Coast to Coast – Endless Landscapes & Iconic Cities',capital:'Washington D.C.',currency:'USD ($)',language:'English',timezone:'Multiple zones',bestTime:'Year-round (varies)',visa:'ESTA / B-1 Visa',pop:'335M',area:'9,833,517 km²',tips:['Tipping 18–22% at restaurants','Drive on right side','Sales tax added at checkout','Reserve popular parks in advance'],seasons:[{s:'🌸',m:'Spring',t:'10–22°C'},{s:'☀️',m:'Summer',t:'25–38°C'},{s:'🍂',m:'Autumn',t:'10–20°C'},{s:'❄️',m:'Winter',t:'-5–10°C'}]},
+  Maldives:{tagline:'Paradise on Earth – Crystal Waters & Overwater Bliss',capital:'Malé',currency:'Rufiyaa (MVR)',language:'Dhivehi / English',timezone:'MVT (UTC+5)',bestTime:'Nov–Apr',visa:'On arrival (30 days)',pop:'540K',area:'298 km²',tips:['Alcohol only at resort islands','Respect Islamic customs in Malé','Book seaplane transfers in advance','Snorkel at dawn for best visibility'],seasons:[{s:'☀️',m:'Dry Season',t:'29–31°C'},{s:'🌧',m:'Wet Season',t:'27–30°C'},{s:'🐠',m:'Diving',t:'28–30°C'},{s:'🐋',m:'Whale Season',t:'29°C'}]},
+  'United Arab Emirates':{tagline:'City of Gold – Luxury, Skyscrapers & Desert Dreams',capital:'Dubai / Abu Dhabi',currency:'Dirham (AED)',language:'Arabic / English',timezone:'GST (UTC+4)',bestTime:'Nov–Mar',visa:'Visa on arrival',pop:'9.9M',area:'83,600 km²',tips:['Dress modestly in public areas','No public displays of affection','Ramadan hours may vary','Friday is the holy day (weekend)'],seasons:[{s:'☀️',m:'Winter',t:'14–24°C'},{s:'🌡',m:'Spring',t:'25–38°C'},{s:'🔥',m:'Summer',t:'40–48°C'},{s:'🌤',m:'Autumn',t:'28–38°C'}]},
+};
+
+const info = DB[CNAME] || {
+  tagline:`Discover the wonders of ${CNAME}`,capital:'–',currency:'Local currency',
+  language:'–',timezone:'–',bestTime:'Contact us',visa:'Contact us',pop:'–',area:'–',
+  tips:['Book accommodations in advance','Carry local currency','Check visa requirements early','Get travel insurance'],
+  seasons:[{s:'🌸',m:'Spring',t:'Varies'},{s:'☀️',m:'Summer',t:'Varies'},{s:'🍂',m:'Autumn',t:'Varies'},{s:'❄️',m:'Winter',t:'Varies'}]
+};
+
+/* ─── Populate hero ─── */
+const cc = A2[CNAME] || 'un';
+document.getElementById('cpFlag').src = `https://flagcdn.com/w80/${cc}.png`;
+document.getElementById('cpTitle').textContent = CNAME;
+document.getElementById('cpTagline').textContent = info.tagline;
+document.title = `${CNAME} – GhumoDuniya`;
+document.getElementById('mapLabel').textContent = CNAME;
+
+const pills = [
+  `<i class="fas fa-city"></i>${info.capital}`,
+  `<i class="fas fa-dollar-sign"></i>${info.currency}`,
+  `<i class="fas fa-language"></i>${info.language}`,
+  `<i class="fas fa-sun"></i>${info.bestTime}`,
+];
+document.getElementById('cpPills').innerHTML = pills.map(p => `<div class="cp-pill">${p}</div>`).join('');
+
+/* ─── Sidebar ─── */
+document.getElementById('siFacts').innerHTML = [
+  ['Capital', info.capital], ['Currency', info.currency],
+  ['Population', info.pop||'–'], ['Area', info.area||'–'],
+  ['Timezone', info.timezone||'–'], ['Visa', info.visa||'–'],
+].map(([k,v]) => `<div class="si-row"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('');
+
+document.getElementById('siSeasons').innerHTML = (info.seasons||[]).map(s =>
+  `<div class="season"><div class="si">${s.s}</div><div class="sm">${s.m}</div><div class="st">${s.t}</div></div>`
+).join('');
+
+document.getElementById('siTips').innerHTML = (info.tips||[]).map(t => `✓ ${t}`).join('<br/>');
+
+/* ─── Tab switching ─── */
+function switchTab(id, el) {
+  document.querySelectorAll('.cp-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  ['map','packages','highlights','info'].forEach(n => {
+    const el2 = document.getElementById('tab-'+n) || document.getElementById(n+'-wrap');
+    if (el2) el2.style.display = n === id ? 'block' : 'none';
+  });
+}
+
+/* ─── Packages tab ─── */
+document.getElementById('pkgsH').textContent = `${CNAME} Travel Packages`;
+const cKey = Object.keys(typeof COUNTRIES!=='undefined'?COUNTRIES:{}).find(k => COUNTRIES[k].name === CNAME || k.toLowerCase() === CNAME.toLowerCase());
+const cData = cKey && COUNTRIES[cKey];
+const PKGS = cData ? cData.packages : genPkgs();
+function genPkgs(){
+  const imgs=['https://images.unsplash.com/photo-1488085061387-422e29b40080?w=600&q=80','https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=600&q=80','https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=600&q=80'];
+  return[{id:'g0',title:`${CNAME} Classic Tour`,image:imgs[0],duration:'7 Days',groupSize:'Up to 15',price:1299,rating:4.6,reviews:140,category:'culture',country:CNAME,description:`Explore the best of ${CNAME} on a 7-day curated cultural journey through iconic landmarks, local cuisine, and hidden gems.`,includes:['Return flights','Hotel (6 nights)','Airport transfers','Professional guide','City tours','Daily breakfast','Travel insurance','24/7 support']},{id:'g1',title:`${CNAME} Adventure Pack`,image:imgs[1],duration:'9 Days',groupSize:'Up to 12',price:1799,rating:4.7,reviews:96,category:'adventure',country:CNAME,description:`An action-packed 9-day adventure through ${CNAME}'s most breathtaking landscapes with outdoor thrills.`,includes:['Flights','Lodge accommodation','All activities','Equipment','Expert guide','Meals','Insurance','Support']},{id:'g2',title:`${CNAME} Luxury Escape`,image:imgs[2],duration:'5 Days',groupSize:'2 People',price:2499,rating:4.9,reviews:62,category:'luxury',country:CNAME,description:`Ultra-luxurious 5-day retreat in ${CNAME} with 5-star hotels and VIP experiences throughout.`,includes:['Business flights','5-star hotel','Private transfers','Butler service','Gourmet dining','Spa access','VIP tours','Concierge']}];
+}
+const pg = document.getElementById('pkgsG');
+PKGS.forEach(pkg => {
+  const c = document.createElement('div'); c.className = 'pkg-card';
+  c.innerHTML = `<div class="pkg-img-wrap"><img src="${pkg.image}" loading="lazy" alt="${pkg.title}" onerror="this.src='https://images.unsplash.com/photo-1488085061387-422e29b40080?w=600&q=80'"/><span class="pkg-badge ${pkg.category}">${pkg.category[0].toUpperCase()+pkg.category.slice(1)}</span></div>
+  <div class="pkg-body"><h3>${pkg.title}</h3>
+  <div class="pkg-meta"><span><i class="fas fa-calendar-alt"></i>${pkg.duration}</span><span><i class="fas fa-users"></i>${pkg.groupSize}</span></div>
+  <div class="pkg-footer">
+    <div class="pkg-price"><div class="from">FROM</div><span class="amount">$${pkg.price.toLocaleString()}</span><span class="pp">/person</span></div>
+    <div><div class="pkg-stars">★★★★★</div><div class="pkg-revs">${pkg.rating} · ${pkg.reviews} reviews</div></div>
+    <button class="book-btn" onclick='openM(${JSON.stringify(pkg).replace(/'/g,"&#39;")})'>Details</button>
+  </div></div>`;
+  c.onclick = e => { if(!e.target.closest('.book-btn')) openM(pkg); };
+  pg.appendChild(c);
+});
+
+function openM(pkg){
+  document.getElementById('modalContent').innerHTML = `
+    <img class="modal-img" src="${pkg.image}" alt="${pkg.title}" onerror="this.src='https://images.unsplash.com/photo-1488085061387-422e29b40080?w=600&q=80'"/>
+    <div class="modal-body">
+      <h2>${pkg.title}</h2>
+      <div class="modal-loc"><i class="fas fa-map-marker-alt"></i>${pkg.country||CNAME} · <i class="fas fa-tag"></i> ${pkg.category}</div>
+      <div class="modal-pills">
+        <div class="modal-pill"><i class="fas fa-calendar-alt"></i>${pkg.duration}</div>
+        <div class="modal-pill"><i class="fas fa-users"></i>${pkg.groupSize}</div>
+        <div class="modal-pill"><i class="fas fa-star" style="color:#f59e0b"></i>${pkg.rating} (${pkg.reviews})</div>
+      </div>
+      <p class="modal-desc">${pkg.description}</p>
+      <div class="modal-includes"><h4><i class="fas fa-check-circle" style="color:#3b82f6;margin-right:6px"></i>Included</h4>
+      <ul>${pkg.includes.map(x=>`<li><i class="fas fa-check"></i>${x}</li>`).join('')}</ul></div>
+      <div class="modal-foot">
+        <div><div style="font-size:11px;color:var(--text3);text-transform:uppercase">From</div><span class="m-amount">$${pkg.price.toLocaleString()}</span><span class="m-pp">/person</span></div>
+        <button class="m-book" onclick="location.href='index.html#contact'"><i class="fas fa-plane-departure"></i> Book Now</button>
+      </div>
+    </div>`;
+  document.getElementById('pkgModal').classList.add('active');
+}
+
+/* ─── Highlights ─── */
+const HL = {
+  France:[{name:'Eiffel Tower',img:'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=400&q=80',desc:'Iconic iron lattice tower in Paris'},{name:'Louvre Museum',img:'https://images.unsplash.com/photo-1555993539-1732b0258235?w=400&q=80',desc:"World's largest art museum"},{name:'Mont Saint-Michel',img:'https://images.unsplash.com/photo-1533105079780-92b9be482077?w=400&q=80',desc:'Medieval island commune'},{name:'French Riviera',img:'https://images.unsplash.com/photo-1533757704860-384b45535fed?w=400&q=80',desc:'Sun-drenched Mediterranean coastline'}],
+  India:[{name:'Taj Mahal',img:'https://images.unsplash.com/photo-1564507592333-c60657eea523?w=400&q=80',desc:'UNESCO World Heritage marble mausoleum'},{name:'Kerala Backwaters',img:'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=400&q=80',desc:'Serene network of lagoons and canals'},{name:'Rajasthan Forts',img:'https://images.unsplash.com/photo-1477587458883-47145ed31459?w=400&q=80',desc:'Magnificent desert palaces and forts'},{name:'Goa Beaches',img:'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=400&q=80',desc:'Golden beaches and Portuguese heritage'}],
+  Japan:[{name:'Mount Fuji',img:'https://images.unsplash.com/photo-1570459027562-4a916cc6113f?w=400&q=80',desc:"Japan's iconic sacred volcano"},{name:'Kyoto Temples',img:'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=400&q=80',desc:'Ancient capital with thousands of temples'},{name:'Tokyo Skyline',img:'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=400&q=80',desc:'Ultra-modern neon metropolis'},{name:'Osaka Castle',img:'https://images.unsplash.com/photo-1524413840807-0c3cb6fa808d?w=400&q=80',desc:'Historic castle and cherry blossoms'}],
+  Maldives:[{name:'North Malé Atoll',img:'https://images.unsplash.com/photo-1573843981267-be1999ff37cd?w=400&q=80',desc:'Crystal turquoise lagoons'},{name:'Baa Atoll',img:'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=400&q=80',desc:'UNESCO Biosphere Reserve'},{name:'Underwater Restaurant',img:'https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=400&q=80',desc:'Unique dining under the ocean'},{name:'Coral Reefs',img:'https://images.unsplash.com/photo-1582967788606-a171c1080cb0?w=400&q=80',desc:'World-class diving & snorkelling'}],
+};
+const hlData = HL[CNAME] || [
+  {name:`${CNAME} Capital`,img:'https://images.unsplash.com/photo-1488085061387-422e29b40080?w=400&q=80',desc:`Vibrant capital city of ${CNAME}`},
+  {name:'National Parks',img:'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=400&q=80',desc:'Stunning natural landscapes'},
+  {name:'Cultural Sites',img:'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=400&q=80',desc:'Ancient traditions and architecture'},
+  {name:'Local Cuisine',img:'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=400&q=80',desc:'Authentic flavours and street food'},
+];
+const hlG = document.getElementById('hlG');
+hlData.forEach(h => {
+  const c = document.createElement('div'); c.className = 'hl-card';
+  c.innerHTML = `<img src="${h.img}" alt="${h.name}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1488085061387-422e29b40080?w=400&q=80'"/>
+  <div class="hl-card-body"><h5>${h.name}</h5><p>${h.desc}</p></div>`;
+  hlG.appendChild(c);
+});
+
+/* ─── Info Tab ─── */
+document.getElementById('infoWrap').innerHTML = `
+  <div class="si-card"><h4>Basic Facts</h4>${[['Capital',info.capital],['Population',info.pop||'–'],['Area',info.area||'–'],['Currency',info.currency],['Language',info.language],['Timezone',info.timezone||'–']].map(([k,v])=>`<div class="si-row"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('')}</div>
+  <div class="si-card"><h4>Travel Essentials</h4>${[['Best Time',info.bestTime],['Visa',info.visa],['Emergency','112 / local'],['Electricity','230V or local'],['Tipping','Varies by country'],['Water','Check locally']].map(([k,v])=>`<div class="si-row"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('')}</div>`;
+
+/* ══════════════════════════════════════════════════════
+   COUNTRY MAP – D3 robust loader
+   ══════════════════════════════════════════════════════ */
+let zoomB, svgD3;
+
+function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s); }); }
+
+function setStatus(msg){ document.getElementById('mapStatus').textContent = msg; }
+
+async function initMap(){
+  try {
+    setStatus('Loading D3…');
+    await loadScript('https://d3js.org/d3.v7.min.js');
+    await loadScript('https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js');
+    setStatus('Fetching world data…');
+    const res = await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json');
+    if(!res.ok) throw new Error('Network error');
+    const world = await res.json();
+    setStatus('Rendering map…');
+    renderMap(world);
+  } catch(e) {
+    setStatus('Map unavailable — check internet connection');
+    console.error('Map error:', e);
+  }
+}
+
+function renderMap(world){
+  const box = document.getElementById('mapSvg').parentElement;
+  const W = box.clientWidth || 600;
+  const H = box.clientHeight || 520;
+
+  const svg = d3.select('#mapSvg').attr('width', W).attr('height', H);
+  svgD3 = svg;
+
+  /* Ocean */
+  const defs = svg.append('defs');
+  const og = defs.append('radialGradient').attr('id','og2').attr('cx','40%').attr('cy','40%');
+  og.append('stop').attr('offset','0%').attr('stop-color','#1a0d05');
+  og.append('stop').attr('offset','100%').attr('stop-color','#060301');
+  svg.append('rect').attr('width',W).attr('height',H).attr('fill','url(#og2)');
+
+  const g = svg.append('g');
+
+  /* Find target country feature */
+  const countries = topojson.feature(world, world.objects.countries);
+
+  let target = null;
+
+  /* 1. Try by ISO numeric from URL param */
+  if (ISO_NUM) {
+    target = countries.features.find(f => +f.id === +ISO_NUM);
+  }
+
+  /* 2. Try by matching name from ISO_MAP */
+  if (!target) {
+    const matchId = Object.entries(ISO_MAP).find(([,n]) => n.toLowerCase() === CNAME.toLowerCase());
+    if (matchId) target = countries.features.find(f => +f.id === +matchId[0]);
+  }
+
+  /* 3. Fuzzy name match */
+  if (!target) {
+    const lower = CNAME.toLowerCase();
+    const matchId = Object.entries(ISO_MAP).find(([,n]) => n.toLowerCase().includes(lower) || lower.includes(n.toLowerCase()));
+    if (matchId) target = countries.features.find(f => +f.id === +matchId[0]);
+  }
+
+  /* Projection: fit to target or world */
+  let proj;
+  if (target) {
+    try {
+      proj = d3.geoNaturalEarth1().fitExtent([[30,30],[W-30,H-30]], target);
+    } catch(e) {
+      proj = d3.geoMercator().fitExtent([[30,30],[W-30,H-30]], target);
+    }
+  } else {
+    proj = d3.geoNaturalEarth1().fitExtent([[20,20],[W-20,H-20]], {type:'Sphere'});
+  }
+
+  const path = d3.geoPath().projection(proj);
+
+  /* Draw all countries */
+  g.selectAll('.c-path')
+    .data(countries.features)
+    .enter().append('path')
+    .attr('class','c-path')
+    .attr('d', d => { try { return path(d); } catch(e){ return ''; } })
+    .attr('fill', d => target && +d.id === +target.id ? 'rgba(255,140,66,0.35)' : '#1f0e04')
+    .attr('stroke','#2a1500')
+    .attr('stroke-width', 0.5);
+
+  /* Highlight selected country */
+  if (target) {
+    g.append('path')
+      .datum(target)
+      .attr('d', d => { try { return path(d); } catch(e){ return ''; } })
+      .attr('fill','rgba(255,140,66,0.6)')
+      .attr('stroke','#D4AF37')
+      .attr('stroke-width', 2)
+      .attr('filter','drop-shadow(0 0 8px rgba(212,175,55,0.6))');
+
+    /* Capital/centroid marker */
+    try {
+      const centroid = proj(d3.geoCentroid(target));
+      if (centroid && isFinite(centroid[0]) && isFinite(centroid[1])) {
+        g.append('circle')
+          .attr('cx', centroid[0]).attr('cy', centroid[1]).attr('r', 7)
+          .attr('fill','#D4AF37').attr('stroke','#fff').attr('stroke-width',2)
+          .attr('filter','drop-shadow(0 0 6px rgba(212,175,55,0.9))');
+        g.append('text')
+          .attr('x', centroid[0]+12).attr('y', centroid[1]+5)
+          .text(`★ ${info.capital}`)
+          .attr('fill','#FFF4E6').attr('font-size','13')
+          .attr('font-family','Inter,sans-serif').attr('font-weight','700')
+          .attr('filter','drop-shadow(0 1px 3px rgba(0,0,0,.8))');
+      }
+    } catch(e){}
+  }
+
+  /* Borders */
+  g.append('path')
+    .datum(topojson.mesh(world, world.objects.countries, (a,b) => a !== b))
+    .attr('fill','none').attr('stroke','rgba(212,175,55,0.15)').attr('stroke-width',0.5);
+
+  /* Hot Locations */
+  drawHotLocations(g, proj);
+
+  /* Zoom */
+  zoomB = d3.zoom().scaleExtent([0.5, 20])
+    .on('zoom', ev => g.attr('transform', ev.transform));
+  svg.call(zoomB).on('dblclick.zoom', null);
+
+  /* Hide loader */
+  const loader = document.getElementById('mapLoader');
+  loader.classList.add('hidden');
+  setTimeout(() => loader.style.display = 'none', 500);
+}
+
+/* ── Hot Locations: read from localStorage and render pins ── */
+function drawHotLocations(g, proj) {
+  const LOC_COLORS = { heritage:'#FF8C42', beach:'#06b6d4', nature:'#22c55e', city:'#D4AF37', food:'#a855f7', adventure:'#ef4444' };
+  const LOC_EMOJI  = { heritage:'🏛', beach:'🏖', nature:'🌿', city:'🌆', food:'🍜', adventure:'⛰' };
+
+  let all = {};
+  try { all = JSON.parse(localStorage.getItem('gd_hot_locations') || '{}'); } catch {}
+
+  /* find the key matching this country (case-insensitive, partial) */
+  const lower = CNAME.toLowerCase();
+  const key = Object.keys(all).find(k => k.toLowerCase() === lower)
+            || Object.keys(all).find(k => k.toLowerCase().includes(lower) || lower.includes(k.toLowerCase()));
+  if (!key || !all[key] || !all[key].length) return;
+
+  /* tooltip div */
+  const mapBox = document.getElementById('mapSvg').parentElement;
+  let tip = document.getElementById('hlTip');
+  if (!tip) {
+    tip = document.createElement('div');
+    tip.id = 'hlTip';
+    tip.style.cssText = 'position:absolute;pointer-events:none;opacity:0;background:rgba(11,8,4,0.92);color:#FFF4E6;padding:7px 13px;border-radius:20px;font-size:12px;font-weight:600;border:1px solid rgba(212,175,55,0.4);backdrop-filter:blur(8px);z-index:50;white-space:nowrap;font-family:Inter,sans-serif;transition:opacity .15s;';
+    mapBox.appendChild(tip);
+  }
+
+  const pinGroup = g.append('g').attr('class','hot-locations-group');
+
+  all[key].forEach(loc => {
+    try {
+      const [sx, sy] = proj([loc.lon, loc.lat]);
+      if (!isFinite(sx) || !isFinite(sy)) return;
+      const col = LOC_COLORS[loc.type] || '#FF8C42';
+      const em  = LOC_EMOJI[loc.type]  || '📍';
+
+      const pg = pinGroup.append('g')
+        .attr('class','hl-pin')
+        .attr('transform', `translate(${sx},${sy})`)
+        .style('cursor','pointer');
+
+      /* pulse ring */
+      pg.append('circle').attr('r', 14).attr('fill', col).attr('opacity', 0.15);
+      /* outer ring */
+      pg.append('circle').attr('r', 10).attr('fill', col).attr('opacity', 0.3);
+      /* pin body */
+      pg.append('circle').attr('r', 8).attr('fill', col).attr('stroke','#fff').attr('stroke-width', 1.5)
+        .attr('filter', `drop-shadow(0 0 5px ${col}aa)`);
+      /* emoji label */
+      pg.append('text').attr('text-anchor','middle').attr('dominant-baseline','central')
+        .attr('font-size','8').attr('pointer-events','none').text(em);
+      /* name label */
+      pg.append('text').attr('x', 0).attr('y', 19).attr('text-anchor','middle')
+        .attr('font-size','10').attr('font-weight','700').attr('fill','#FFF4E6')
+        .attr('pointer-events','none')
+        .attr('filter','drop-shadow(0 1px 3px rgba(0,0,0,.95))').text(loc.name);
+
+      /* hover tooltip */
+      pg.on('mouseover', function(ev) {
+        tip.innerHTML = `${em} <strong>${loc.name}</strong> <span style="color:var(--text2);font-weight:400;margin-left:4px">${loc.type}</span>`;
+        tip.style.opacity = '1';
+      }).on('mousemove', function(ev) {
+        const r = mapBox.getBoundingClientRect();
+        tip.style.left  = (ev.clientX - r.left + 14) + 'px';
+        tip.style.top   = (ev.clientY - r.top  - 38) + 'px';
+      }).on('mouseout', function() {
+        tip.style.opacity = '0';
+      });
+    } catch {}
+  });
+}
+
+function zoomIn(){ svgD3 && svgD3.transition().duration(300).call(zoomB.scaleBy, 1.6); }
+function zoomOut(){ svgD3 && svgD3.transition().duration(300).call(zoomB.scaleBy, 0.625); }
+function resetZoom(){ svgD3 && svgD3.transition().duration(400).call(zoomB.transform, d3.zoomIdentity); }
+
+function showToast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3500); }
+
+/* Start map after DOM paint */
+window.addEventListener('load', () => { setTimeout(initMap, 100); });
+</script>
+</body>
+</html>

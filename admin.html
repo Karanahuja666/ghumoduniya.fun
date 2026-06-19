@@ -1,0 +1,619 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Admin Panel – GhumoDuniya</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    :root{
+      --bg:#0B0B0B;--bg2:#111111;--bg3:#161616;
+      --card:#191919;--card2:#202020;
+      --border:rgba(255,255,255,.06);--border2:rgba(255,140,66,.25);
+      --blue:#FF8C42;--cyan:#D4AF37;--green:#4ade80;
+      --red:#f87171;--gold:#D4AF37;--purple:#c084fc;
+      --primary:#FF8C42;--gold:#D4AF37;
+      --text:#FFF4E6;--text2:#A89F91;--text3:#5a5248;
+      --radius:10px;--radius-lg:16px;--t:.2s ease;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+    /* ── LOGIN ── */
+    #loginScreen{
+      min-height:100vh;display:flex;align-items:center;justify-content:center;
+      background:linear-gradient(135deg,var(--bg) 0%,#150a00 100%);
+      position:relative;overflow:hidden;
+    }
+    #loginScreen::before{
+      content:'';position:absolute;inset:0;
+      background:radial-gradient(ellipse at 50% 40%,rgba(255,140,66,.12) 0%,transparent 65%);
+    }
+    .login-card{
+      background:var(--card);border:1px solid var(--border2);
+      border-radius:var(--radius-lg);padding:48px 40px;
+      width:100%;max-width:400px;position:relative;z-index:1;
+      box-shadow:0 30px 80px rgba(0,0,0,.7);
+    }
+    .login-logo{display:flex;align-items:center;gap:10px;margin-bottom:32px;justify-content:center}
+    .login-logo i{color:var(--cyan);font-size:28px}
+    .login-logo span{font-family:'Playfair Display',serif;font-size:22px;color:var(--text)}
+    .login-badge{
+      text-align:center;margin-bottom:28px;
+      font-size:12px;color:var(--text2);
+      background:rgba(255,140,66,.08);border:1px solid rgba(212,175,55,.2);
+      border-radius:20px;padding:6px 16px;display:inline-block;
+      width:100%;
+    }
+    .login-card h2{font-size:22px;font-weight:700;color:var(--text);margin-bottom:6px;text-align:center}
+    .login-card p{font-size:13px;color:var(--text2);text-align:center;margin-bottom:28px}
+    .lg{margin-bottom:18px}
+    .lg label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:7px;text-transform:uppercase;letter-spacing:.5px}
+    .lg input{
+      width:100%;background:var(--card2);border:1px solid var(--border);
+      border-radius:var(--radius);padding:12px 14px;
+      font-size:14px;font-family:'Inter',sans-serif;color:var(--text);
+      outline:none;transition:var(--t);
+    }
+    .lg input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(255,140,66,.12)}
+    .login-btn{
+      width:100%;background:linear-gradient(135deg,var(--blue),var(--cyan));
+      color:#fff;border:none;padding:13px;border-radius:var(--radius);
+      font-size:15px;font-weight:700;cursor:pointer;transition:var(--t);
+      display:flex;align-items:center;justify-content:center;gap:8px;
+    }
+    .login-btn:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(255,140,66,.4)}
+    .login-hint{text-align:center;margin-top:20px;font-size:12px;color:var(--text3)}
+    .login-err{color:var(--red);font-size:13px;text-align:center;margin-top:12px;display:none}
+
+    /* ── ADMIN LAYOUT ── */
+    #adminApp{display:none;min-height:100vh}
+
+    .admin-sidebar{
+      position:fixed;top:0;left:0;bottom:0;width:240px;
+      background:var(--card);border-right:1px solid var(--border);
+      display:flex;flex-direction:column;z-index:100;
+    }
+    .sidebar-logo{
+      padding:24px 20px;border-bottom:1px solid var(--border);
+      display:flex;align-items:center;gap:10px;
+    }
+    .sidebar-logo i{color:var(--cyan);font-size:20px}
+    .sidebar-logo span{font-family:'Playfair Display',serif;font-size:17px;color:var(--text)}
+    .sidebar-logo .badge{font-size:10px;color:var(--cyan);background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.2);border-radius:10px;padding:2px 7px;margin-left:auto}
+
+    .sidebar-nav{flex:1;padding:16px 12px;display:flex;flex-direction:column;gap:4px;overflow-y:auto}
+    .nav-section-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;padding:12px 8px 6px}
+    .s-link{
+      display:flex;align-items:center;gap:10px;padding:10px 12px;
+      border-radius:var(--radius);color:var(--text2);font-size:14px;font-weight:500;
+      cursor:pointer;transition:var(--t);border:1px solid transparent;
+    }
+    .s-link i{width:18px;text-align:center;font-size:15px}
+    .s-link:hover{background:var(--card2);color:var(--text)}
+    .s-link.active{background:rgba(255,140,66,.12);border-color:rgba(255,140,66,.25);color:var(--blue)}
+    .s-link .count{margin-left:auto;background:var(--blue);color:#fff;border-radius:10px;padding:1px 7px;font-size:11px}
+
+    .sidebar-footer{padding:16px;border-top:1px solid var(--border)}
+    .s-user{display:flex;align-items:center;gap:10px}
+    .s-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--cyan));display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;flex-shrink:0}
+    .s-user-info strong{display:block;font-size:13px;color:var(--text)}
+    .s-user-info span{font-size:11px;color:var(--text3)}
+    .logout-btn{
+      margin-left:auto;background:none;border:1px solid var(--border);
+      color:var(--text2);width:30px;height:30px;border-radius:var(--radius);
+      cursor:pointer;font-size:13px;transition:var(--t);display:flex;align-items:center;justify-content:center;
+    }
+    .logout-btn:hover{border-color:var(--red);color:var(--red)}
+
+    /* ── MAIN CONTENT ── */
+    .admin-main{margin-left:240px;min-height:100vh;background:var(--bg)}
+    .admin-topbar{
+      background:var(--card);border-bottom:1px solid var(--border);
+      padding:16px 28px;display:flex;align-items:center;gap:16px;
+      position:sticky;top:0;z-index:50;
+    }
+    .admin-topbar h1{font-size:17px;font-weight:700;color:var(--text)}
+    .topbar-actions{margin-left:auto;display:flex;align-items:center;gap:10px}
+    .topbar-btn{
+      background:linear-gradient(135deg,var(--blue),var(--cyan));
+      color:#fff;border:none;padding:9px 20px;border-radius:var(--radius);
+      font-size:13px;font-weight:600;cursor:pointer;transition:var(--t);
+      display:flex;align-items:center;gap:7px;
+    }
+    .topbar-btn:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(255,140,66,.35)}
+    .topbar-btn.outline{background:none;border:1px solid var(--border2);color:var(--blue)}
+    .topbar-btn.outline:hover{background:rgba(255,140,66,.08)}
+
+    /* ── PAGES ── */
+    .admin-page{display:none;padding:28px;animation:fadeIn .2s ease}
+    .admin-page.active{display:block}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+    /* ── DASHBOARD ── */
+    .dash-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
+    .ds-card{
+      background:var(--card);border:1px solid var(--border);
+      border-radius:var(--radius-lg);padding:20px;position:relative;overflow:hidden;
+    }
+    .ds-card::after{content:'';position:absolute;top:0;right:0;bottom:0;width:3px}
+    .ds-card.blue::after{background:var(--blue)}
+    .ds-card.cyan::after{background:var(--cyan)}
+    .ds-card.green::after{background:var(--green)}
+    .ds-card.gold::after{background:var(--gold)}
+    .ds-icon{width:44px;height:44px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;margin-bottom:14px;font-size:20px}
+    .ds-card.blue .ds-icon{background:rgba(255,140,66,.12);color:var(--blue)}
+    .ds-card.cyan .ds-icon{background:rgba(0,212,255,.12);color:var(--cyan)}
+    .ds-card.green .ds-icon{background:rgba(16,185,129,.12);color:var(--green)}
+    .ds-card.gold .ds-icon{background:rgba(245,158,11,.12);color:var(--gold)}
+    .ds-num{font-size:28px;font-weight:800;color:var(--text);margin-bottom:4px}
+    .ds-label{font-size:12px;color:var(--text2)}
+    .ds-trend{font-size:11px;color:var(--green);margin-top:4px;display:flex;align-items:center;gap:4px}
+
+    .dash-grid{display:grid;grid-template-columns:1fr 340px;gap:20px}
+    .dash-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px}
+    .dash-card h3{font-size:14px;font-weight:600;color:var(--text);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+    .dash-card h3 i{color:var(--blue)}
+
+    .act-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+    .act-item:last-child{border-bottom:none}
+    .act-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+    .act-dot.blue{background:var(--blue)}
+    .act-dot.green{background:var(--green)}
+    .act-dot.gold{background:var(--gold)}
+    .act-item-text{flex:1;font-size:13px;color:var(--text2)}
+    .act-item-text strong{color:var(--text)}
+    .act-time{font-size:11px;color:var(--text3)}
+
+    .top-dest-item{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border)}
+    .top-dest-item:last-child{border-bottom:none}
+    .top-dest-rank{width:22px;height:22px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--text2);flex-shrink:0}
+    .top-dest-rank.gold-rank{background:rgba(245,158,11,.15);color:var(--gold)}
+    .top-dest-name{flex:1;font-size:13px;color:var(--text)}
+    .top-dest-bar-wrap{width:80px;height:5px;background:var(--card2);border-radius:3px;overflow:hidden}
+    .top-dest-bar{height:100%;background:var(--blue);border-radius:3px}
+    .top-dest-count{font-size:12px;color:var(--text2);width:30px;text-align:right}
+
+    /* ── TABLE ── */
+    .table-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+    .table-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+    .table-header h3{font-size:15px;font-weight:600;color:var(--text)}
+    .tbl-search{
+      margin-left:auto;display:flex;align-items:center;gap:8px;
+      background:var(--card2);border:1px solid var(--border);
+      border-radius:var(--radius);padding:8px 12px;
+    }
+    .tbl-search i{color:var(--text3);font-size:13px}
+    .tbl-search input{background:none;border:none;outline:none;font-size:13px;color:var(--text);width:180px;font-family:'Inter',sans-serif}
+    .tbl-search input::placeholder{color:var(--text3)}
+    table{width:100%;border-collapse:collapse}
+    thead{background:var(--card2)}
+    th{padding:12px 16px;text-align:left;font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px}
+    td{padding:12px 16px;font-size:13px;color:var(--text2);border-top:1px solid var(--border)}
+    tr:hover td{background:rgba(255,255,255,.02)}
+    .td-img{width:48px;height:34px;border-radius:6px;object-fit:cover}
+    .td-title{font-weight:600;color:var(--text)}
+    .td-badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600}
+    .td-badge.adventure{background:rgba(16,185,129,.15);color:#10b981}
+    .td-badge.luxury{background:rgba(245,158,11,.15);color:#f59e0b}
+    .td-badge.honeymoon{background:rgba(239,68,68,.15);color:#ef4444}
+    .td-badge.beach{background:rgba(14,165,233,.15);color:#0ea5e9}
+    .td-badge.culture{background:rgba(139,92,246,.15);color:#8b5cf6}
+    .td-actions{display:flex;gap:6px}
+    .td-btn{
+      padding:5px 12px;border-radius:var(--radius);border:1px solid var(--border);
+      font-size:12px;font-weight:500;cursor:pointer;transition:var(--t);background:none;
+      color:var(--text2);display:flex;align-items:center;gap:5px;
+    }
+    .td-btn.edit{border-color:rgba(255,140,66,.3);color:var(--blue)}
+    .td-btn.edit:hover{background:rgba(255,140,66,.1)}
+    .td-btn.del{border-color:rgba(239,68,68,.3);color:var(--red)}
+    .td-btn.del:hover{background:rgba(239,68,68,.1)}
+    .td-btn.view{border-color:rgba(16,185,129,.3);color:var(--green)}
+    .td-btn.view:hover{background:rgba(16,185,129,.1)}
+    .td-price{font-weight:700;color:var(--cyan)}
+
+    /* ── FORM ── */
+    .form-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px}
+    .form-title{font-size:16px;font-weight:700;color:var(--text);margin-bottom:24px;display:flex;align-items:center;gap:10px}
+    .form-title i{color:var(--blue)}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .form-row.three{grid-template-columns:1fr 1fr 1fr}
+    .fg{margin-bottom:18px}
+    .fg label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:7px;text-transform:uppercase;letter-spacing:.5px}
+    .fg input,.fg select,.fg textarea{
+      width:100%;background:var(--card2);border:1px solid var(--border);
+      border-radius:var(--radius);padding:11px 14px;font-size:14px;
+      font-family:'Inter',sans-serif;color:var(--text);outline:none;transition:var(--t);
+    }
+    .fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(255,140,66,.12)}
+    .fg select option{background:var(--card2)}
+    .fg textarea{resize:vertical}
+    .fg-hint{font-size:11px;color:var(--text3);margin-top:5px}
+    .includes-list{display:flex;flex-direction:column;gap:8px}
+    .include-row{display:flex;gap:8px;align-items:center}
+    .include-row input{flex:1}
+    .rm-btn{background:none;border:1px solid rgba(239,68,68,.3);color:var(--red);width:32px;height:32px;border-radius:var(--radius);cursor:pointer;font-size:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:var(--t)}
+    .rm-btn:hover{background:rgba(239,68,68,.1)}
+    .add-include-btn{background:none;border:1px dashed var(--border2);color:var(--blue);padding:8px;border-radius:var(--radius);font-size:13px;cursor:pointer;transition:var(--t);width:100%;display:flex;align-items:center;justify-content:center;gap:6px}
+    .add-include-btn:hover{background:rgba(255,140,66,.06)}
+    .form-actions{display:flex;gap:10px;padding-top:8px}
+    .save-btn{background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff;border:none;padding:12px 28px;border-radius:var(--radius);font-size:14px;font-weight:600;cursor:pointer;transition:var(--t);display:flex;align-items:center;gap:8px}
+    .save-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(255,140,66,.4)}
+    .cancel-btn{background:none;border:1px solid var(--border);color:var(--text2);padding:12px 24px;border-radius:var(--radius);font-size:14px;cursor:pointer;transition:var(--t)}
+    .cancel-btn:hover{border-color:var(--border2);color:var(--text)}
+    .img-preview{width:100%;height:160px;border-radius:var(--radius);object-fit:cover;border:1px solid var(--border);display:none;margin-top:8px}
+
+    /* ── MODAL ── */
+    .a-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .25s}
+    .a-modal-overlay.active{opacity:1;pointer-events:all}
+    .a-modal{background:var(--card);border:1px solid var(--border2);border-radius:var(--radius-lg);width:100%;max-width:560px;max-height:90vh;overflow-y:auto;transform:scale(.95);transition:transform .25s;position:relative}
+    .a-modal-overlay.active .a-modal{transform:scale(1)}
+    .a-modal-head{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+    .a-modal-head h3{font-size:16px;font-weight:700;color:var(--text)}
+    .a-modal-x{margin-left:auto;background:none;border:1px solid var(--border);color:var(--text2);width:30px;height:30px;border-radius:var(--radius);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:var(--t)}
+    .a-modal-x:hover{border-color:var(--red);color:var(--red)}
+    .a-modal-body{padding:24px}
+    .a-modal-foot{padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end}
+    .confirm-del-btn{background:var(--red);color:#fff;border:none;padding:10px 24px;border-radius:var(--radius);font-size:14px;font-weight:600;cursor:pointer;transition:var(--t)}
+    .confirm-del-btn:hover{opacity:.9}
+
+    /* ── TOAST ── */
+    .a-toast{position:fixed;bottom:24px;right:24px;background:var(--card);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:14px 20px;font-size:13px;font-weight:500;color:var(--text);box-shadow:0 10px 40px rgba(0,0,0,.5);z-index:1000;transform:translateY(60px);opacity:0;transition:transform .3s,opacity .3s;display:flex;align-items:center;gap:10px;max-width:320px}
+    .a-toast.show{transform:translateY(0);opacity:1}
+    .a-toast i{font-size:16px}
+    .a-toast.success i{color:var(--green)}
+    .a-toast.error i{color:var(--red)}
+    .a-toast.info i{color:var(--blue)}
+
+    /* ── EMPTY STATE ── */
+    .empty-state{text-align:center;padding:60px 20px;color:var(--text2)}
+    .empty-state i{font-size:40px;color:var(--text3);margin-bottom:16px;display:block}
+    .empty-state p{font-size:14px}
+
+    /* Chip tags */
+    .chip-wrap{display:flex;flex-wrap:wrap;gap:6px;padding:10px;background:var(--card2);border:1px solid var(--border);border-radius:var(--radius);min-height:44px}
+    .chip{background:rgba(255,140,66,.15);border:1px solid rgba(255,140,66,.3);color:var(--blue);padding:3px 10px;border-radius:12px;font-size:12px;display:flex;align-items:center;gap:5px}
+    .chip button{background:none;border:none;color:var(--blue);cursor:pointer;font-size:11px;padding:0}
+
+    /* ── HOT LOCATIONS ── */
+    .loc-wrap{display:grid;grid-template-columns:1fr 320px;gap:18px;min-height:560px}
+    .loc-map-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;display:flex;flex-direction:column}
+    .loc-map-header{padding:13px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0}
+    .loc-map-body{flex:1;position:relative;min-height:500px;overflow:hidden}
+    #locMapSvg{width:100%;height:100%;display:block;cursor:crosshair;position:absolute;inset:0}
+    .loc-map-hint{text-align:center;padding:9px;font-size:11px;color:var(--text3);background:var(--card2);border-top:1px solid var(--border);flex-shrink:0}
+    .loc-side{display:flex;flex-direction:column;gap:14px}
+    .loc-list-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;flex:1}
+    .loc-list-head{padding:13px 16px;border-bottom:1px solid var(--border);font-size:14px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:8px}
+    .loc-list-body{overflow-y:auto;max-height:370px}
+    .loc-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border);transition:var(--t)}
+    .loc-item:last-child{border-bottom:none}
+    .loc-item:hover{background:var(--card2)}
+    .loc-icon{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+    .loc-info{flex:1;min-width:0}
+    .loc-name{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .loc-type{font-size:11px;color:var(--text3);text-transform:capitalize;margin-top:1px}
+    .loc-del{background:none;border:1px solid rgba(248,113,113,.3);color:var(--red);width:26px;height:26px;border-radius:var(--radius);cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;transition:var(--t);flex-shrink:0}
+    .loc-del:hover{background:rgba(248,113,113,.12)}
+    .loc-popup{position:absolute;z-index:50;background:var(--card);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:14px;width:210px;box-shadow:0 12px 40px rgba(0,0,0,.7)}
+    .loc-popup h4{font-size:13px;font-weight:700;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:7px}
+    .loc-popup input,.loc-popup select{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:8px 10px;font-size:13px;color:var(--text);outline:none;font-family:'Inter',sans-serif;margin-bottom:8px;transition:var(--t)}
+    .loc-popup input:focus,.loc-popup select:focus{border-color:var(--primary)}
+    .loc-popup select option{background:var(--card)}
+    .loc-popup-row{display:flex;gap:7px}
+    .loc-save-btn{flex:1;background:linear-gradient(135deg,var(--blue),var(--cyan));color:#0B0B0B;border:none;padding:8px;border-radius:var(--radius);font-size:12px;font-weight:700;cursor:pointer;transition:var(--t)}
+    .loc-save-btn:hover{opacity:.9}
+    .loc-cancel-btn{background:none;border:1px solid var(--border);color:var(--text2);padding:8px 12px;border-radius:var(--radius);font-size:12px;cursor:pointer}
+    .loc-legend{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px}
+    .loc-legend h4{font-size:12px;font-weight:600;color:var(--text);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px}
+    .leg-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:12px;color:var(--text2)}
+    .leg-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+    /* Responsive */
+    @media(max-width:900px){.admin-sidebar{width:200px}.admin-main{margin-left:200px};.loc-wrap{grid-template-columns:1fr}}
+    @media(max-width:680px){
+      .admin-sidebar{display:none}
+      .admin-main{margin-left:0}
+      .dash-stats{grid-template-columns:1fr 1fr}
+      .dash-grid{grid-template-columns:1fr}
+      .loc-wrap{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══ LOGIN SCREEN ═══ -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo"><i class="fas fa-globe-americas"></i><span>GhumoDuniya</span></div>
+    <div class="login-badge"><i class="fas fa-shield-alt"></i> Admin Panel – Secure Access</div>
+    <h2>Welcome Back</h2>
+    <p>Sign in to manage travel packages and destinations</p>
+    <div class="lg"><label>Username</label><input type="text" id="lgUser" placeholder="admin" value="admin"/></div>
+    <div class="lg"><label>Password</label><input type="password" id="lgPass" placeholder="••••••••" value="admin123"/></div>
+    <button class="login-btn" onclick="doLogin()"><i class="fas fa-sign-in-alt"></i> Sign In</button>
+    <p class="login-hint">Default: admin / admin123</p>
+    <p class="login-err" id="loginErr"><i class="fas fa-exclamation-triangle"></i> Invalid credentials</p>
+  </div>
+</div>
+
+<!-- ═══ ADMIN APP ═══ -->
+<div id="adminApp">
+
+  <!-- SIDEBAR -->
+  <div class="admin-sidebar">
+    <div class="sidebar-logo">
+      <i class="fas fa-globe-americas"></i>
+      <span>GhumoDuniya</span>
+      <span class="badge">Admin</span>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <div class="s-link active" onclick="goto('dashboard',this)"><i class="fas fa-th-large"></i> Dashboard</div>
+      <div class="s-link" onclick="goto('packages',this)"><i class="fas fa-suitcase-rolling"></i> Packages <span class="count" id="pkgCount">0</span></div>
+      <div class="s-link" onclick="goto('destinations',this)"><i class="fas fa-map-marked-alt"></i> Destinations</div>
+      <div class="s-link" onclick="goto('hotlocations',this)"><i class="fas fa-map-pin"></i> Hot Locations</div>
+      <div class="s-link" onclick="goto('addPackage',this)"><i class="fas fa-plus-circle"></i> Add Package</div>
+      <div class="nav-section-label">Analytics</div>
+      <div class="s-link" onclick="goto('enquiries',this)"><i class="fas fa-envelope"></i> Enquiries <span class="count" style="background:var(--gold)">3</span></div>
+      <div class="nav-section-label">Settings</div>
+      <div class="s-link" onclick="goto('settings',this)"><i class="fas fa-cog"></i> Settings</div>
+      <div class="s-link" onclick="window.location.href='index.html'"><i class="fas fa-external-link-alt"></i> View Site</div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="s-user">
+        <div class="s-avatar">A</div>
+        <div class="s-user-info"><strong>Admin</strong><span>admin@GhumoDuniya.com</span></div>
+        <button class="logout-btn" onclick="doLogout()" title="Logout"><i class="fas fa-sign-out-alt"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="admin-main">
+
+    <!-- TOPBAR -->
+    <div class="admin-topbar">
+      <h1 id="pageTitle"><i class="fas fa-th-large" style="color:var(--blue);margin-right:8px"></i>Dashboard</h1>
+      <div class="topbar-actions">
+        <button class="topbar-btn outline" onclick="goto('addPackage',null)"><i class="fas fa-plus"></i> New Package</button>
+        <button class="topbar-btn" onclick="window.location.href='index.html'"><i class="fas fa-globe"></i> View Site</button>
+      </div>
+    </div>
+
+    <!-- ─ DASHBOARD ─ -->
+    <div class="admin-page active" id="page-dashboard">
+      <div class="dash-stats">
+        <div class="ds-card blue"><div class="ds-icon"><i class="fas fa-suitcase-rolling"></i></div><div class="ds-num" id="statPkgs">0</div><div class="ds-label">Total Packages</div><div class="ds-trend"><i class="fas fa-arrow-up"></i> +3 this month</div></div>
+        <div class="ds-card cyan"><div class="ds-icon"><i class="fas fa-globe"></i></div><div class="ds-num">8</div><div class="ds-label">Destinations</div><div class="ds-trend"><i class="fas fa-arrow-up"></i> +1 this month</div></div>
+        <div class="ds-card green"><div class="ds-icon"><i class="fas fa-paper-plane"></i></div><div class="ds-num">24</div><div class="ds-label">Enquiries (Month)</div><div class="ds-trend"><i class="fas fa-arrow-up"></i> +8 this week</div></div>
+        <div class="ds-card gold"><div class="ds-icon"><i class="fas fa-star"></i></div><div class="ds-num">4.9</div><div class="ds-label">Average Rating</div><div class="ds-trend"><i class="fas fa-minus"></i> Stable</div></div>
+      </div>
+      <div class="dash-grid">
+        <div class="dash-card">
+          <h3><i class="fas fa-clock"></i> Recent Activity</h3>
+          <div class="act-item"><div class="act-dot green"></div><div class="act-item-text"><strong>New package added</strong> – Santorini Sunset Cruise</div><div class="act-time">2h ago</div></div>
+          <div class="act-item"><div class="act-dot blue"></div><div class="act-item-text"><strong>Package updated</strong> – Paris Romantic Escape</div><div class="act-time">5h ago</div></div>
+          <div class="act-item"><div class="act-dot gold"></div><div class="act-item-text"><strong>New enquiry</strong> from Sarah M. – Japan Tour</div><div class="act-time">1d ago</div></div>
+          <div class="act-item"><div class="act-dot blue"></div><div class="act-item-text"><strong>Package updated</strong> – Dubai Ultra Luxury</div><div class="act-time">2d ago</div></div>
+          <div class="act-item"><div class="act-dot green"></div><div class="act-item-text"><strong>New package added</strong> – Kenya Safari Special</div><div class="act-time">3d ago</div></div>
+        </div>
+        <div class="dash-card">
+          <h3><i class="fas fa-fire"></i> Top Destinations</h3>
+          <div class="top-dest-item"><div class="top-dest-rank gold-rank">1</div><div class="top-dest-name">Maldives</div><div class="top-dest-bar-wrap"><div class="top-dest-bar" style="width:95%"></div></div><div class="top-dest-count">95</div></div>
+          <div class="top-dest-item"><div class="top-dest-rank">2</div><div class="top-dest-name">Japan</div><div class="top-dest-bar-wrap"><div class="top-dest-bar" style="width:82%"></div></div><div class="top-dest-count">82</div></div>
+          <div class="top-dest-item"><div class="top-dest-rank">3</div><div class="top-dest-name">Italy</div><div class="top-dest-bar-wrap"><div class="top-dest-bar" style="width:74%"></div></div><div class="top-dest-count">74</div></div>
+          <div class="top-dest-item"><div class="top-dest-rank">4</div><div class="top-dest-name">Dubai</div><div class="top-dest-bar-wrap"><div class="top-dest-bar" style="width:65%"></div></div><div class="top-dest-count">65</div></div>
+          <div class="top-dest-item"><div class="top-dest-rank">5</div><div class="top-dest-name">France</div><div class="top-dest-bar-wrap"><div class="top-dest-bar" style="width:58%"></div></div><div class="top-dest-count">58</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─ PACKAGES ─ -->
+    <div class="admin-page" id="page-packages">
+      <div class="table-wrap">
+        <div class="table-header">
+          <h3><i class="fas fa-suitcase-rolling" style="color:var(--blue);margin-right:8px"></i>All Packages</h3>
+          <div class="tbl-search"><i class="fas fa-search"></i><input type="text" id="pkgSearch" placeholder="Search packages…" oninput="filterTable()"/></div>
+          <button class="topbar-btn" style="margin-left:10px" onclick="goto('addPackage',null)"><i class="fas fa-plus"></i> Add</button>
+        </div>
+        <div style="overflow-x:auto">
+          <table id="pkgsTable">
+            <thead><tr><th>Image</th><th>Package</th><th>Country</th><th>Category</th><th>Duration</th><th>Price</th><th>Rating</th><th>Actions</th></tr></thead>
+            <tbody id="pkgsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─ DESTINATIONS ─ -->
+    <div class="admin-page" id="page-destinations">
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px" id="destGrid"></div>
+    </div>
+
+    <!-- ─ ADD / EDIT PACKAGE ─ -->
+    <div class="admin-page" id="page-addPackage">
+      <div class="form-card">
+        <div class="form-title"><i class="fas fa-plus-circle"></i><span id="formModeLabel">Add New Package</span></div>
+        <input type="hidden" id="editId"/>
+        <div class="form-row">
+          <div class="fg"><label>Package Title *</label><input type="text" id="fTitle" placeholder="e.g. Paris Romantic Escape"/></div>
+          <div class="fg"><label>Country *</label><input type="text" id="fCountry" placeholder="e.g. France"/></div>
+        </div>
+        <div class="form-row three">
+          <div class="fg">
+            <label>Category *</label>
+            <select id="fCategory">
+              <option value="">Select…</option>
+              <option value="adventure">Adventure</option>
+              <option value="luxury">Luxury</option>
+              <option value="culture">Culture</option>
+              <option value="beach">Beach</option>
+              <option value="honeymoon">Honeymoon</option>
+            </select>
+          </div>
+          <div class="fg"><label>Duration *</label><input type="text" id="fDuration" placeholder="e.g. 7 Days"/></div>
+          <div class="fg"><label>Group Size</label><input type="text" id="fGroup" placeholder="e.g. Up to 15"/></div>
+        </div>
+        <div class="form-row">
+          <div class="fg"><label>Price per Person (USD) *</label><input type="number" id="fPrice" placeholder="e.g. 1899" min="0"/></div>
+          <div class="fg"><label>Rating</label><input type="number" id="fRating" placeholder="e.g. 4.9" step="0.1" min="1" max="5"/></div>
+        </div>
+        <div class="fg">
+          <label>Image URL *</label>
+          <input type="url" id="fImage" placeholder="https://images.unsplash.com/…" oninput="previewImg()"/>
+          <img id="imgPreview" class="img-preview"/>
+          <div class="fg-hint">Use a direct image URL (Unsplash, etc.)</div>
+        </div>
+        <div class="fg"><label>Description *</label><textarea id="fDesc" rows="4" placeholder="Describe the package experience in detail…"></textarea></div>
+        <div class="fg">
+          <label>What's Included</label>
+          <div class="includes-list" id="includesList"></div>
+          <button class="add-include-btn" onclick="addIncludeRow()"><i class="fas fa-plus"></i> Add Item</button>
+        </div>
+        <div class="form-actions">
+          <button class="save-btn" onclick="savePackage()"><i class="fas fa-save"></i> <span id="saveBtnLabel">Save Package</span></button>
+          <button class="cancel-btn" onclick="cancelEdit()">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─ HOT LOCATIONS ─ -->
+    <div class="admin-page" id="page-hotlocations">
+      <!-- Country selector bar -->
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 18px;flex-wrap:wrap">
+        <i class="fas fa-globe" style="color:var(--gold);font-size:18px"></i>
+        <span style="font-size:13px;color:var(--text2);font-weight:500">Country:</span>
+        <input type="text" id="locCountryInput" placeholder="e.g. India, France, Japan, Australia…"
+          list="locCountryDL"
+          style="flex:1;min-width:180px;background:var(--card2);border:1px solid var(--border);border-radius:var(--radius);padding:9px 14px;font-size:14px;color:var(--text);outline:none;font-family:'Inter',sans-serif"
+          onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='var(--border)'"/>
+        <datalist id="locCountryDL">
+          <option value="India"/><option value="France"/><option value="Japan"/><option value="Italy"/>
+          <option value="Australia"/><option value="United States"/><option value="Brazil"/><option value="United Kingdom"/>
+          <option value="Germany"/><option value="Spain"/><option value="Thailand"/><option value="Maldives"/>
+          <option value="Dubai"/><option value="Canada"/><option value="New Zealand"/><option value="Greece"/>
+          <option value="Turkey"/><option value="Mexico"/><option value="Indonesia"/><option value="South Africa"/>
+        </datalist>
+        <button class="save-btn" style="padding:9px 22px;font-size:13px" onclick="loadLocMap()">
+          <i class="fas fa-map-marked-alt"></i> Load Map
+        </button>
+        <span style="font-size:12px;color:var(--text3);display:flex;align-items:center;gap:6px">
+          <i class="fas fa-crosshairs" style="color:var(--primary)"></i> Click map to drop a pin
+        </span>
+      </div>
+
+      <div class="loc-wrap">
+        <!-- Map editor -->
+        <div class="loc-map-card">
+          <div class="loc-map-header">
+            <i class="fas fa-map-pin" style="color:var(--primary)"></i>
+            <span style="font-size:14px;font-weight:600;color:var(--text)" id="locMapTitle">Load a country to begin editing</span>
+            <div style="margin-left:auto;display:flex;gap:6px">
+              <button class="td-btn view" onclick="zoomLocIn()" title="Zoom in"><i class="fas fa-plus"></i></button>
+              <button class="td-btn view" onclick="zoomLocOut()" title="Zoom out"><i class="fas fa-minus"></i></button>
+              <button class="td-btn" onclick="resetLocZoom()" title="Reset zoom"><i class="fas fa-compress-arrows-alt"></i></button>
+            </div>
+          </div>
+          <div class="loc-map-body" id="locMapBody">
+            <div id="locMapLoading" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:var(--card);z-index:20">
+              <div style="width:44px;height:44px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite"></div>
+              <p style="font-size:13px;color:var(--text2)" id="locMapStatus">Enter a country name above and click "Load Map"</p>
+            </div>
+            <svg id="locMapSvg"></svg>
+          </div>
+          <div class="loc-map-hint"><i class="fas fa-info-circle" style="color:var(--primary)"></i> Click anywhere on the country to drop a hot-location pin</div>
+        </div>
+
+        <!-- Sidebar: list + legend -->
+        <div class="loc-side">
+          <div class="loc-list-card">
+            <div class="loc-list-head">
+              <i class="fas fa-map-marker-alt" style="color:var(--primary)"></i>
+              Pinned Locations
+              <span id="locCountBadge" style="margin-left:auto;font-size:11px;color:var(--text3);font-weight:400"></span>
+            </div>
+            <div class="loc-list-body" id="locListBody">
+              <div class="empty-state" style="padding:40px 20px">
+                <i class="fas fa-map-pin" style="font-size:32px"></i>
+                <p style="font-size:13px;margin-top:10px">No pins yet — load a country and click the map</p>
+              </div>
+            </div>
+          </div>
+          <div class="loc-legend">
+            <h4><i class="fas fa-palette" style="color:var(--gold);margin-right:6px"></i>Location Types</h4>
+            <div class="leg-row"><div class="leg-dot" style="background:#FF8C42"></div><strong style="color:var(--text)">Heritage</strong> &nbsp;— monuments &amp; history</div>
+            <div class="leg-row"><div class="leg-dot" style="background:#06b6d4"></div><strong style="color:var(--text)">Beach</strong> &nbsp;— coastal &amp; waterside</div>
+            <div class="leg-row"><div class="leg-dot" style="background:#22c55e"></div><strong style="color:var(--text)">Nature</strong> &nbsp;— parks &amp; wilderness</div>
+            <div class="leg-row"><div class="leg-dot" style="background:#D4AF37"></div><strong style="color:var(--text)">City</strong> &nbsp;— urban highlights</div>
+            <div class="leg-row"><div class="leg-dot" style="background:#a855f7"></div><strong style="color:var(--text)">Food</strong> &nbsp;— culinary hotspots</div>
+            <div class="leg-row"><div class="leg-dot" style="background:#ef4444"></div><strong style="color:var(--text)">Adventure</strong> &nbsp;— outdoor activities</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─ ENQUIRIES ─ -->
+    <div class="admin-page" id="page-enquiries">
+      <div class="table-wrap">
+        <div class="table-header"><h3><i class="fas fa-envelope" style="color:var(--blue);margin-right:8px"></i>Customer Enquiries</h3></div>
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Destination</th><th>Date</th><th>Travellers</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr><td><strong style="color:var(--text)">Sarah Mitchell</strong></td><td style="color:var(--text2)">sarah@example.com</td><td>Japan – Cherry Blossom</td><td>2025-03-15</td><td>2</td><td><span class="td-badge adventure">New</span></td><td><div class="td-actions"><button class="td-btn view" onclick="aToast('Marked as replied','success')"><i class="fas fa-check"></i> Reply</button></div></td></tr>
+            <tr><td><strong style="color:var(--text)">Rahul Sharma</strong></td><td style="color:var(--text2)">rahul@example.com</td><td>Maldives – Honeymoon</td><td>2025-03-14</td><td>2</td><td><span class="td-badge luxury">In Progress</span></td><td><div class="td-actions"><button class="td-btn edit"><i class="fas fa-eye"></i> View</button></div></td></tr>
+            <tr><td><strong style="color:var(--text)">Emma Wilson</strong></td><td style="color:var(--text2)">emma@example.com</td><td>Italy – Grand Tour</td><td>2025-03-12</td><td>4</td><td><span class="td-badge beach">Replied</span></td><td><div class="td-actions"><button class="td-btn edit"><i class="fas fa-eye"></i> View</button></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ─ SETTINGS ─ -->
+    <div class="admin-page" id="page-settings">
+      <div style="max-width:600px;display:flex;flex-direction:column;gap:20px">
+        <div class="form-card">
+          <div class="form-title"><i class="fas fa-user-cog"></i> Account Settings</div>
+          <div class="fg"><label>Display Name</label><input type="text" value="Admin" id="settName"/></div>
+          <div class="fg"><label>Email</label><input type="email" value="admin@GhumoDuniya.com" id="settEmail"/></div>
+          <div class="fg"><label>New Password</label><input type="password" placeholder="Leave blank to keep current"/></div>
+          <button class="save-btn" onclick="aToast('Settings saved!','success')"><i class="fas fa-save"></i> Save Settings</button>
+        </div>
+        <div class="form-card">
+          <div class="form-title"><i class="fas fa-palette"></i> Site Settings</div>
+          <div class="fg"><label>Site Name</label><input type="text" value="GhumoDuniya"/></div>
+          <div class="fg"><label>Contact Email</label><input type="email" value="hello@GhumoDuniya.com"/></div>
+          <div class="fg"><label>Phone Number</label><input type="text" value="+1 (800) 555-VOYAGE"/></div>
+          <button class="save-btn" onclick="aToast('Site settings updated!','success')"><i class="fas fa-save"></i> Save</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /admin-main -->
+</div><!-- /adminApp -->
+
+<!-- DELETE CONFIRM MODAL -->
+<div class="a-modal-overlay" id="delModal">
+  <div class="a-modal">
+    <div class="a-modal-head">
+      <i class="fas fa-exclamation-triangle" style="color:var(--red);font-size:18px"></i>
+      <h3>Delete Package</h3>
+      <button class="a-modal-x" onclick="document.getElementById('delModal').classList.remove('active')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="a-modal-body">
+      <p style="color:var(--text2);font-size:14px;line-height:1.6">Are you sure you want to delete <strong id="delPkgName" style="color:var(--text)"></strong>? This action cannot be undone.</p>
+    </div>
+    <div class="a-modal-foot">
+      <button class="cancel-btn" onclick="document.getElementById('delModal').classList.remove('active')">Cancel</button>
+      <button class="confirm-del-btn" id="confirmDelBtn"><i class="fas fa-trash"></i> Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="a-toast" id="aToast"><i class="fas fa-check-circle"></i><span id="aToastMsg"></span></div>
+
+<script src="data.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
