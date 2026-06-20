@@ -41,13 +41,23 @@
   </div>
 </nav>
 
-<!-- ═══ GLOBE HERO – FULL SCREEN ═══ -->
+<!-- ═══ GLOBE HERO – FULL SCREEN + GEOMETRIC SPHERE ═══ -->
 <section class="globe-hero" id="globe-section">
 
-  <!-- Background FX -->
+  <!-- Layer 0: Panning Grid -->
+  <div class="geo-panning-grid" id="geoPanGrid"></div>
+
+  <!-- Layer 1: Volumetric Haze -->
+  <div class="geo-haze" id="geoHaze"></div>
+
+  <!-- Layer 2: Deep Base + Core Glow -->
+  <div class="geo-deep-base" id="geoDeepBase">
+    <div class="geo-core-light"></div>
+  </div>
+
+  <!-- Background FX (particles) -->
   <div class="globe-hero-bg">
     <div id="bgParticles"></div>
-    <div class="grid-overlay"></div>
   </div>
 
   <!-- Full-screen globe -->
@@ -57,6 +67,17 @@
       <p>Loading Globe…</p>
     </div>
   </div>
+
+  <!-- Layer 3: Geometric Wireframe Sphere -->
+  <div class="geo-sphere-container" id="geoSphere">
+    <div class="geo-sphere-rotation" id="geoSphereRotation"></div>
+  </div>
+
+  <!-- Layer 4: Soft Radial Bloom -->
+  <div class="geo-bloom" id="geoBloom"></div>
+
+  <!-- Layer 5: Noise texture -->
+  <div class="geo-noise"></div>
 
   <!-- Floating brand card (top-left) -->
   <div class="globe-brand-float" id="globeBrand">
@@ -136,6 +157,9 @@
 
   <!-- Backdrop (click to close drawer) -->
   <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
+
+  <!-- Layer 7: Vignette -->
+  <div class="geo-vignette"></div>
 
 </section>
 
